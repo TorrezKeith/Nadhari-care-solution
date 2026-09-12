@@ -1,6 +1,5 @@
 import React from "react";
 import { ArrowRight, MapPin, ShieldCheck, SlidersHorizontal, Sparkles } from "lucide-react";
-import Tag from "./Tag.jsx";
 
 const CATEGORIES = ["All", "Devices", "Consumables", "Spare Parts", "Furniture", "Lab Equipment"];
 
