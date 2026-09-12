@@ -1,171 +1,43 @@
 import React from "react";
-import { MapPin } from "lucide-react";
+import { ArrowRight, MapPin, ShieldCheck, SlidersHorizontal, Sparkles } from "lucide-react";
 import Tag from "./Tag.jsx";
 
 const CATEGORIES = ["All", "Devices", "Consumables", "Spare Parts", "Furniture", "Lab Equipment"];
 
 function Hero({ count }) {
   return (
-    <section className="mx-auto max-w-[1080px] px-6 pb-10 pt-14">
-      <div className="max-w-xl">
-        <h1 className="font-serif text-4xl font-medium leading-[1.15] text-[#10223B] md:text-[44px]">
-          Medical components, sourced and sold directly.
-        </h1>
-
-        <p className="mt-4 max-w-md text-base leading-7 text-[#5A6B7A]">
-          Devices, consumables, and spare parts, checked and listed by us,
-          shipped to you.
-        </p>
-
-        <div className="mt-6 flex items-baseline gap-2">
-          <span className="font-serif text-3xl font-semibold text-[#1D4E89]">
-            {count}
-          </span>
-          <span className="text-sm text-[#5A6B7A]">
-            components currently in stock, inspected before listing.
-          </span>
+    <section className="mx-auto max-w-[1180px] px-5 pb-8 pt-7 sm:px-8 sm:pt-10">
+      <div className="relative overflow-hidden rounded-[28px] bg-[#172033] px-7 py-10 text-white shadow-[0_24px_70px_rgba(23,32,51,0.18)] sm:px-12 sm:py-14">
+        <div className="absolute -right-24 -top-28 h-72 w-72 rounded-full border border-[#D8C5A6]/20" />
+        <div className="absolute -right-10 -top-14 h-48 w-48 rounded-full bg-[#D8C5A6]/10 blur-2xl" />
+        <div className="absolute bottom-[-90px] left-[38%] h-56 w-56 rounded-full bg-[#7890AD]/15 blur-3xl" />
+        <div className="relative grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:items-end">
+          <div className="max-w-2xl">
+            <div className="mb-5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#D8C5A6]"><Sparkles size={14} />The Nadhari standard</div>
+            <h1 className="max-w-2xl font-serif text-[38px] leading-[1.05] tracking-[-0.035em] sm:text-[58px]">Better medical sourcing starts here.</h1>
+            <p className="mt-5 max-w-xl text-[15px] leading-7 text-white/70 sm:text-base">Carefully selected devices, consumables, and spare parts for people who value quality, clarity, and dependable service.</p>
+            <div className="mt-8 flex flex-wrap items-center gap-3"><span className="rounded-full bg-[#D8C5A6] px-4 py-2 text-sm font-semibold text-[#172033]">${count} curated item${count !== 1 ? "s" : ""} available</span><span className="flex items-center gap-2 text-sm text-white/65"><ShieldCheck size={16} className="text-[#D8C5A6]" />Checked before listing</span></div>
+          </div>
+          <div className="hidden rounded-[22px] border border-white/10 bg-white/[0.07] p-5 lg:block"><p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/45">Why customers choose us</p><div className="mt-6 space-y-5"><div><p className="font-serif text-2xl text-[#F4EBDD]">Considered</p><p className="mt-1 text-sm leading-6 text-white/55">A focused collection, not a noisy catalogue.</p></div><div className="border-t border-white/10 pt-5"><p className="font-serif text-2xl text-[#F4EBDD]">Transparent</p><p className="mt-1 text-sm leading-6 text-white/55">Clear condition, location, and pricing on every item.</p></div></div></div>
         </div>
       </div>
     </section>
   );
 }
 
-function FilterBar({
-  activeCategory,
-  setActiveCategory,
-  count,
-}) {
+function FilterBar({ activeCategory, setActiveCategory, count }) {
   return (
-    <div className="mx-auto flex max-w-[1080px] flex-wrap items-center gap-2 border-b border-[#D6E2E8] px-6 pb-5">
-      {CATEGORIES.map((cat) => {
-        const active = cat === activeCategory;
-
-        return (
-          <button
-            key={cat}
-            onClick={() => setActiveCategory(cat)}
-            className={
-              active
-                ? "rounded-full bg-[#10223B] px-4 py-1.5 text-sm font-medium text-white transition"
-                : "rounded-full border border-[#D6E2E8] bg-transparent px-4 py-1.5 text-sm font-medium text-[#3D4E49] transition hover:border-[#1D4E89] hover:text-[#1D4E89]"
-            }
-          >
-            {cat}
-          </button>
-        );
-      })}
-
-      <span className="ml-auto text-sm text-[#7B92A0]">
-        {count} item{count !== 1 ? "s" : ""}
-      </span>
-    </div>
+    <div className="mx-auto max-w-[1180px] px-5 pb-6 sm:px-8"><div className="flex flex-wrap items-center gap-3 border-b border-[#E3DED6] pb-5"><div className="mr-2 flex items-center gap-2 text-sm font-semibold text-[#172033]"><SlidersHorizontal size={15} className="text-[#8A8F98]" />Browse collection</div><div className="flex max-w-full gap-2 overflow-x-auto pb-1">{CATEGORIES.map((cat) => { const active = cat === activeCategory; return <button key={cat} onClick={() => setActiveCategory(cat)} className={active ? "shrink-0 rounded-full bg-[#172033] px-4 py-2 text-sm font-medium text-white shadow-[0_5px_14px_rgba(23,32,51,0.14)]" : "shrink-0 rounded-full border border-[#D8D1C7] bg-[#FFFDFC] px-4 py-2 text-sm font-medium text-[#667085] hover:border-[#172033] hover:text-[#172033]"}>{cat}</button>; })}</div><span className="ml-auto text-sm text-[#8A8F98]">${count} result${count !== 1 ? "s" : ""}</span></div></div>
   );
 }
 
-function ListingRow({ item, onOpen }) {
-  const image = item.image;
+function ListingCard({ item, onOpen }) {
   const isNew = item.condition?.startsWith("New");
-
   return (
-    <article
-      onClick={() => onOpen(item)}
-      className="group flex cursor-pointer items-center gap-5 border-b border-[#E1EAEE] py-5 transition-colors hover:bg-[#EEF4F6]/60"
-    >
-      <div className="h-20 w-20 shrink-0 overflow-hidden bg-[#EEF4F6] sm:h-24 sm:w-24">
-        {image ? (
-          <img
-            src={image}
-            alt={item.title}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-2xl">
-            🏥
-          </div>
-        )}
-      </div>
-
-      <div className="min-w-0 max-w-[380px] flex-1">
-        <div className="mb-1.5 flex items-center gap-2 text-xs text-[#9FB4BE]">
-          <span>{item.id}</span>
-        </div>
-
-        <h2 className="truncate text-[15px] font-semibold text-[#10223B] sm:text-base">
-          {item.title}
-        </h2>
-
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <Tag>{item.category}</Tag>
-          <Tag tone={isNew ? "accent" : "default"}>{item.condition}</Tag>
-        </div>
-
-        <div className="mt-2 flex items-center gap-1.5 text-[13px] text-[#5A6B7A]">
-          <MapPin size={13} />
-          <span>{item.location}</span>
-        </div>
-      </div>
-
-      <div className="ml-auto hidden shrink-0 text-right text-[13px] text-[#9FB4BE] md:block">
-        Listed {item.posted}
-      </div>
-
-      <div className="shrink-0 text-right">
-        <div className="font-serif text-xl font-semibold text-[#10223B] sm:text-2xl">
-          ${item.price}
-        </div>
-        <div className="mt-1 hidden text-xs font-medium text-[#1D4E89] opacity-0 transition-opacity group-hover:opacity-100 sm:block">
-          View details
-        </div>
-      </div>
-
-    </article>
+    <article onClick={() => onOpen(item)} className="group flex cursor-pointer flex-col overflow-hidden rounded-[22px] border border-[#E8E5E0] bg-[#FFFDFC] shadow-[0_10px_30px_rgba(23,32,51,0.045)] transition-all duration-300 hover:-translate-y-1 hover:border-[#CBBFAF] hover:shadow-[0_18px_40px_rgba(23,32,51,0.11)]"><div className="relative aspect-[4/3] overflow-hidden bg-[#F1ECE5]">{item.image ? <img src={item.image} alt={item.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" /> : <div className="flex h-full w-full items-center justify-center text-4xl text-[#B6A994]">🏥</div>}<div className="absolute left-4 top-4 flex gap-2"><span className="rounded-full bg-[#FFFDFC]/90 px-3 py-1 text-[11px] font-semibold text-[#172033] shadow-sm backdrop-blur">${item.category}</span>{isNew && <span className="rounded-full bg-[#D8C5A6] px-3 py-1 text-[11px] font-semibold text-[#172033] shadow-sm">New</span>}</div></div><div className="flex flex-1 flex-col p-5"><div className="flex items-center justify-between gap-3 text-[11px] uppercase tracking-[0.12em] text-[#A6AFBA]"><span>${item.id}</span><span>${item.posted}</span></div><h2 className="mt-3 min-h-[48px] text-[17px] font-semibold leading-6 text-[#172033]">${item.title}</h2><div className="mt-3 flex items-center gap-1.5 text-[13px] text-[#667085]"><MapPin size={14} /><span>${item.location}</span></div><div className="mt-5 flex items-end justify-between gap-3 border-t border-[#EEEAE4] pt-4"><div><p className="text-[11px] uppercase tracking-[0.14em] text-[#A6AFBA]">Price</p><p className="mt-1 font-serif text-2xl font-semibold text-[#172033]">$${item.price}</p></div><span className="flex items-center gap-1 text-sm font-semibold text-[#1F3A5F] transition-transform group-hover:translate-x-1">View details <ArrowRight size={15} /></span></div></div></article>
   );
 }
 
-export default function HomePage({
-  activeCategory,
-  setActiveCategory,
-  filtered,
-  loading,
-  onOpenListing,
-}) {
-  return (
-    <div className="min-h-screen bg-[#F4F8FA]">
-      <Hero count={filtered.length} />
-
-      <FilterBar
-        activeCategory={activeCategory}
-        setActiveCategory={setActiveCategory}
-        count={filtered.length}
-      />
-
-      <main className="mx-auto max-w-[1080px] px-6 pb-16">
-        {loading ? (
-          <div className="py-16 text-center text-sm text-[#5A6B7A]">
-            Loading listings...
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="py-20 text-center">
-            <h2 className="font-serif text-xl text-[#10223B]">
-              No components found
-            </h2>
-            <p className="mx-auto mt-2 max-w-sm text-sm text-[#5A6B7A]">
-              Nothing matches that search yet. Try a different term or
-              category.
-            </p>
-          </div>
-        ) : (
-          <div>
-            {filtered.map((item) => (
-              <ListingRow
-                key={item.id}
-                item={item}
-                onOpen={onOpenListing}
-              />
-            ))}
-          </div>
-        )}
-      </main>
-    </div>
-  );
+export default function HomePage({ activeCategory, setActiveCategory, filtered, loading, onOpenListing }) {
+  return <div className="min-h-screen bg-[#F7F4EE]"><Hero count={filtered.length} /><FilterBar activeCategory={activeCategory} setActiveCategory={setActiveCategory} count={filtered.length} /><main className="mx-auto max-w-[1180px] px-5 pb-20 sm:px-8">{loading ? <div className="py-20 text-center text-sm text-[#667085]">Loading the collection...</div> : filtered.length === 0 ? <div className="rounded-[22px] border border-dashed border-[#D8D1C7] bg-[#FFFDFC] px-6 py-20 text-center"><h2 className="font-serif text-2xl text-[#172033]">Nothing found yet</h2><p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#667085]">Try another search or category. New pieces are added as they are checked and approved.</p></div> : <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{filtered.map((item) => <ListingCard key={item.id} item={item} onOpen={onOpenListing} />)}</div>}</main></div>;
 }
