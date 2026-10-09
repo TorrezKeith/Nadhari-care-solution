@@ -18,7 +18,7 @@ export default function AdminDashboard({
 
       <button
         onClick={onBack}
-        className="mb-5 flex items-center gap-1.5 border-0 bg-transparent p-0 text-[13px] text-[#5A6B7A] transition-colors hover:text-[#10223B]"
+        className="mb-5 flex items-center gap-1.5 border-0 bg-transparent p-0 text-[13px] text-muted transition-colors hover:text-brand-900"
       >
         <ArrowLeft size={15} />
 
@@ -27,13 +27,13 @@ export default function AdminDashboard({
 
       <div className="mb-5 flex items-center justify-between gap-4">
 
-        <h2 className="font-serif text-2xl font-semibold text-[#10223B]">
+        <h2 className="font-display text-2xl font-bold text-brand-900">
           Manage inventory
         </h2>
 
         <button
           onClick={onAddNew}
-          className="flex shrink-0 items-center gap-1.5 rounded-md border-0 bg-[#1D4E89] px-3.5 py-[9px] text-[13px] font-medium text-[#F4F8FA] transition-colors hover:bg-[#173F70]"
+          className="flex shrink-0 items-center gap-1.5 rounded-xl border-0 bg-brand-700 px-3.5 py-[9px] text-[13px] font-medium text-white transition-colors hover:bg-brand-800"
         >
           <Plus size={15} />
 
@@ -42,21 +42,21 @@ export default function AdminDashboard({
 
       </div>
 
-      <div>
+      <div className="overflow-hidden rounded-2xl border border-line bg-white">
 
         {listings.map((item) => (
           <div
             key={item.id}
-            className="flex flex-wrap items-center gap-3.5 border-b border-[#E1EAEE] px-1 py-3.5"
+            className="flex flex-wrap items-center gap-3.5 border-b border-line px-4 py-3.5 last:border-b-0"
           >
 
-            <div className="w-[62px] shrink-0 text-[11px] text-[#7B92A0]">
+            <div className="w-[62px] shrink-0 text-[11px] text-[#8A99AB]">
               {item.id}
             </div>
 
             <div className="min-w-0 flex-1">
 
-              <div className="truncate text-sm font-medium text-[#10223B]">
+              <div className="truncate text-sm font-medium text-brand-900">
                 {item.title}
               </div>
 
@@ -67,7 +67,7 @@ export default function AdminDashboard({
 
             </div>
 
-            <div className="min-w-[90px] shrink-0 text-right font-serif text-base font-semibold text-[#10223B]">
+            <div className="min-w-[90px] shrink-0 text-right font-display text-base font-bold text-brand-700">
               {formatPrice(item.price)}
             </div>
 
@@ -78,7 +78,7 @@ export default function AdminDashboard({
             >
               <Trash2
                 size={16}
-                color="#7B92A0"
+                color="#8A99AB"
               />
             </button>
 

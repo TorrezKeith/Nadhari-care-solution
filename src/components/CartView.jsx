@@ -1,87 +1,75 @@
-import {
-  ArrowLeft,
-  ShoppingCart,
-  Trash2,
-} from "lucide-react";
+import { ArrowLeft, ShoppingCart, Trash2 } from "lucide-react";
 import { formatPrice } from "../lib/formatPrice.js";
+import { categoryStyle } from "../lib/categories.js";
 
-export default function CartView({
-  cart,
-  onBack,
-  onRemove,
-  onCheckout,
-}) {
+export default function CartView({ cart, onBack, onRemove, onCheckout }) {
   const total = cart.reduce((sum, item) => sum + item.price, 0);
 
   if (cart.length === 0) {
     return (
       <div className="mx-auto max-w-[480px] px-6 py-24 text-center">
-        <ShoppingCart size={30} color="#9FB4BE" className="mx-auto mb-4" />
-        <p className="mb-5 text-[15px] text-[#5A6B7A]">
-          Your cart is empty.
-        </p>
+        <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+          <ShoppingCart size={28} />
+        </span>
+        <h2 className="mb-1.5 text-2xl font-bold text-brand-900">Your cart is empty</h2>
+        <p className="mb-6 text-sm text-muted">Add a few items and they will show up here.</p>
         <button
           onClick={onBack}
-          className="rounded-md bg-[#1D4E89] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#173F70]"
+          className="rounded-xl bg-brand-700 px-6 py-3 text-sm font-bold text-white hover:bg-brand-800"
         >
-          Browse listings
+          Browse the shop
         </button>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-[640px] px-6 pb-16 pt-8">
+    <div className="mx-auto max-w-[680px] px-5 pb-16 pt-8 sm:px-6">
       <button
         onClick={onBack}
-        className="mb-6 flex items-center gap-2 border-0 bg-transparent p-0 text-sm text-[#5A6B7A] transition-colors hover:text-[#10223B]"
+        className="mb-6 flex items-center gap-2 border-0 bg-transparent p-0 text-sm font-medium text-muted hover:text-brand-900"
       >
         <ArrowLeft size={16} />
         Continue browsing
       </button>
 
-      <h2 className="mb-6 font-serif text-[28px] font-semibold text-[#10223B]">
-        Your cart
-      </h2>
+      <h2 className="mb-6 text-[30px] font-bold text-brand-900">Your cart</h2>
 
-      <div className="mb-2">
-        {cart.map((item) => (
-          <div
-            key={item.cartId}
-            className="flex items-center gap-4 border-b border-[#E1EAEE] py-4"
-          >
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-medium text-[#10223B]">
-                {item.title}
+      <div className="mb-5 overflow-hidden rounded-2xl border border-line bg-white">
+        {cart.map((item) => {
+          const { icon: Icon, bg, fg } = categoryStyle(item.category);
+          return (
+            <div key={item.cartId} className="flex items-center gap-4 border-b border-line px-4 py-4 last:border-b-0">
+              <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${bg} ${fg}`}>
+                <Icon size={20} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-semibold text-brand-900">{item.title}</div>
+                <div className="mt-0.5 text-xs text-[#8A99AB]">{item.id}</div>
               </div>
-              <div className="mt-0.5 text-xs text-[#9FB4BE]">{item.id}</div>
+              <div className="shrink-0 font-display text-base font-bold text-brand-900">
+                {formatPrice(item.price)}
+              </div>
+              <button
+                onClick={() => onRemove(item.cartId)}
+                aria-label={`Remove ${item.title}`}
+                className="shrink-0 rounded-lg border-0 bg-transparent p-1.5 text-[#8A99AB] hover:bg-brand-50 hover:text-[#C0392B]"
+              >
+                <Trash2 size={16} />
+              </button>
             </div>
-
-            <div className="shrink-0 font-serif text-base font-semibold text-[#10223B]">
-              {formatPrice(item.price)}
-            </div>
-
-            <button
-              onClick={() => onRemove(item.cartId)}
-              aria-label={`Remove ${item.title}`}
-              className="shrink-0 border-0 bg-transparent p-1"
-            >
-              <Trash2 size={16} color="#9FB4BE" />
-            </button>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      <div className="mb-6 flex items-center justify-between border-t border-[#D6E2E8] py-5">
-        <span className="text-[15px] font-medium text-[#3D4E49]">Total</span>
-        <span className="font-serif text-2xl font-semibold text-[#10223B]">
-          {formatPrice(total)}
-        </span>
+      <div className="mb-5 flex items-center justify-between rounded-2xl bg-brand-900 px-5 py-5 text-white">
+        <span className="text-[15px] font-medium text-white/75">Total</span>
+        <span className="font-display text-2xl font-bold">{formatPrice(total)}</span>
       </div>
 
       <button
         onClick={onCheckout}
-        className="w-full rounded-md bg-[#3AAA35] px-5 py-[13px] text-[15px] font-semibold text-white transition-colors hover:bg-[#318F2D]"
+        className="w-full rounded-xl bg-leaf-500 px-5 py-[14px] text-[15px] font-bold text-brand-900 hover:bg-[#9DD64A]"
       >
         Checkout
       </button>

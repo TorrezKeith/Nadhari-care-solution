@@ -11,7 +11,7 @@ export default function AuthGate({ onAuthenticated, onBack }) {
   const [signupDone, setSignupDone] = useState(false);
 
   const inputWrap =
-    "flex items-center gap-2.5 rounded-md border border-[#C9D8DE] bg-white px-3.5 py-3 transition focus-within:border-[#1D4E89]";
+    "flex items-center gap-2.5 rounded-xl border border-line bg-white px-3.5 py-3 transition focus-within:border-brand-500";
 
   const submit = async () => {
     setError("");
@@ -51,11 +51,11 @@ export default function AuthGate({ onAuthenticated, onBack }) {
   if (signupDone) {
     return (
       <div className="mx-auto max-w-[420px] px-6 py-24 text-center">
-        <h2 className="mb-3 font-serif text-2xl font-semibold text-[#10223B]">
+        <h2 className="mb-3 font-display text-2xl font-bold text-brand-900">
           Check your email
         </h2>
-        <p className="mb-7 text-sm leading-relaxed text-[#5A6B7A]">
-          We sent a confirmation link to <strong className="text-[#10223B]">{email}</strong>.
+        <p className="mb-7 text-sm leading-relaxed text-muted">
+          We sent a confirmation link to <strong className="text-brand-900">{email}</strong>.
           Confirm it, then come back here to log in.
         </p>
         <button
@@ -63,7 +63,7 @@ export default function AuthGate({ onAuthenticated, onBack }) {
             setSignupDone(false);
             setMode("login");
           }}
-          className="rounded-md bg-[#1D4E89] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#173F70]"
+          className="rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-800"
         >
           Go to login
         </button>
@@ -72,19 +72,25 @@ export default function AuthGate({ onAuthenticated, onBack }) {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-[400px] flex-col justify-center px-6 py-16">
+    <div className="mx-auto flex min-h-screen max-w-[420px] flex-col justify-center px-6 py-16">
       <button
         onClick={onBack}
-        className="mb-8 flex items-center gap-1.5 self-start border-0 bg-transparent p-0 text-[13px] text-[#5A6B7A] hover:text-[#10223B]"
+        className="mb-8 flex items-center gap-1.5 self-start border-0 bg-transparent p-0 text-[13px] text-muted hover:text-brand-900"
       >
         <ArrowLeft size={15} />
         Back
       </button>
 
-      <h2 className="mb-1.5 font-serif text-[26px] font-semibold text-[#10223B]">
+      <img
+        src="/nadhari-logo.jpeg"
+        alt="Nadhari logo"
+        className="mb-5 h-14 w-14 rounded-full object-cover ring-4 ring-brand-100"
+      />
+
+      <h2 className="mb-1.5 font-display text-[28px] font-bold text-brand-900">
         {mode === "login" ? "Log in" : "Create your account"}
       </h2>
-      <p className="mb-7 text-sm text-[#5A6B7A]">
+      <p className="mb-7 text-sm text-muted">
         {mode === "login"
           ? "Log in to browse and buy from Nadhari."
           : "Sign up to start shopping on Nadhari."}
@@ -92,25 +98,25 @@ export default function AuthGate({ onAuthenticated, onBack }) {
 
       <div className="flex flex-col gap-3.5">
         <div className={inputWrap}>
-          <Mail size={16} color="#5A6B7A" />
+          <Mail size={16} color="#5B6B7F" />
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="w-full border-0 bg-transparent text-sm text-[#10223B] outline-none"
+            className="w-full border-0 bg-transparent text-sm text-brand-900 outline-none"
           />
         </div>
 
         <div className={inputWrap}>
-          <Lock size={16} color="#5A6B7A" />
+          <Lock size={16} color="#5B6B7F" />
           <input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && submit()}
             placeholder="Password"
-            className="w-full border-0 bg-transparent text-sm text-[#10223B] outline-none"
+            className="w-full border-0 bg-transparent text-sm text-brand-900 outline-none"
           />
         </div>
 
@@ -119,7 +125,7 @@ export default function AuthGate({ onAuthenticated, onBack }) {
         <button
           onClick={submit}
           disabled={loading}
-          className="mt-1.5 w-full rounded-md bg-[#1D4E89] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#173F70] disabled:opacity-60"
+          className="mt-1.5 w-full rounded-xl bg-brand-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-800 disabled:opacity-60"
         >
           {loading ? "Please wait..." : mode === "login" ? "Log in" : "Sign up"}
         </button>
@@ -129,7 +135,7 @@ export default function AuthGate({ onAuthenticated, onBack }) {
             setMode(mode === "login" ? "signup" : "login");
             setError("");
           }}
-          className="text-sm text-[#5A6B7A] hover:text-[#1D4E89]"
+          className="text-sm text-muted hover:text-brand-700"
         >
           {mode === "login"
             ? "Don't have an account? Sign up"

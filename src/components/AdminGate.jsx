@@ -12,7 +12,7 @@ export default function AdminGate({
   const [loading, setLoading] = useState(false);
 
   const inputWrap =
-    "flex items-center gap-2.5 rounded-md border border-[#C9D8DE] bg-white px-3.5 py-3 transition focus-within:border-[#1D4E89]";
+    "flex items-center gap-2.5 rounded-xl border border-line bg-white px-3.5 py-3 transition focus-within:border-brand-500";
 
   const submit = async () => {
     setError("");
@@ -39,37 +39,39 @@ export default function AdminGate({
 
   return (
     <div className="mx-auto max-w-[360px] px-6 py-24 text-center">
-      <Lock size={26} color="#5A6B7A" className="mx-auto mb-4" />
+      <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-brand-700">
+        <Lock size={24} />
+      </span>
 
-      <h2 className="mb-1.5 font-serif text-xl font-semibold text-[#10223B]">
+      <h2 className="mb-1.5 font-display text-xl font-bold text-brand-900">
         Admin access
       </h2>
 
-      <p className="mb-6 text-[13px] text-[#5A6B7A]">
+      <p className="mb-6 text-[13px] text-muted">
         Log in with your admin account to manage inventory.
       </p>
 
       <div className="flex flex-col gap-3">
         <div className={inputWrap}>
-          <Mail size={16} color="#5A6B7A" />
+          <Mail size={16} color="#5B6B7F" />
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Admin email"
-            className="w-full border-0 bg-transparent text-sm text-[#10223B] outline-none"
+            className="w-full border-0 bg-transparent text-sm text-brand-900 outline-none"
           />
         </div>
 
         <div className={inputWrap}>
-          <KeyRound size={16} color="#5A6B7A" />
+          <KeyRound size={16} color="#5B6B7F" />
           <input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && submit()}
             placeholder="Password"
-            className="w-full border-0 bg-transparent text-sm text-[#10223B] outline-none"
+            className="w-full border-0 bg-transparent text-sm text-brand-900 outline-none"
           />
         </div>
 
@@ -78,14 +80,14 @@ export default function AdminGate({
         <button
           onClick={submit}
           disabled={loading}
-          className="mt-1 w-full rounded-md bg-[#1D4E89] px-[18px] py-3 text-sm font-semibold text-white transition-colors hover:bg-[#173F70] disabled:opacity-60"
+          className="mt-1 w-full rounded-xl bg-brand-700 px-[18px] py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-800 disabled:opacity-60"
         >
           {loading ? "Checking..." : "Log in"}
         </button>
 
         <button
           onClick={onBack}
-          className="border-0 bg-transparent text-[13px] text-[#5A6B7A] transition-colors hover:text-[#10223B]"
+          className="border-0 bg-transparent text-[13px] text-muted transition-colors hover:text-brand-900"
         >
           Back to shop
         </button>

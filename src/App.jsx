@@ -13,7 +13,6 @@ import AdminDashboard from "./components/AdminDashboard.jsx";
 import PostForm from "./components/PostForm.jsx";
 import { supabase } from "./lib/supabaseClient.js";
 
-const CATEGORIES = ["All", "Devices", "Consumables", "Spare Parts", "Furniture", "Lab Equipment"];
 const ADMIN_EMAIL = "nadharicare@gmail.com";
 const WHATSAPP_NUMBER = "254114064972"; // digits only: country code + number, no + or leading 0
 
@@ -163,7 +162,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen overflow-hidden bg-[#F4F8FA] font-sans">
+    <div className="min-h-screen overflow-hidden bg-brand-50 font-sans">
       {view.name === "welcome" && (
         <div className={entering ? "animate-slide-out-left" : ""}>
           <WelcomePage onEnter={handleEnterShop} />

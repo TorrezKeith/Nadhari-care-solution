@@ -1,23 +1,15 @@
 import React from "react";
 
+const TONES = {
+  default: "bg-brand-100 text-brand-700",
+  accent: "bg-leaf-100 text-leaf-600",
+  warm: "bg-[#D6F1FA] text-[#0B7FA3]",
+};
+
 export default function Tag({ children, tone = "default" }) {
-  const tones = {
-    default: { background: "#E4EEF2", color: "#1D4E89" },
-    accent: { background: "#1D4E89", color: "#F4F8FA" },
-    warm: { background: "#D9F0F7", color: "#0D5C73" },
-  };
   return (
     <span
-      style={{
-        ...tones[tone],
-        fontFamily: "'IBM Plex Sans', sans-serif",
-        fontSize: "12px",
-        letterSpacing: "0.02em",
-        padding: "3px 9px",
-        borderRadius: "3px",
-        fontWeight: 500,
-        whiteSpace: "nowrap",
-      }}
+      className={`whitespace-nowrap rounded-full px-2.5 py-[3px] text-xs font-semibold ${TONES[tone] || TONES.default}`}
     >
       {children}
     </span>

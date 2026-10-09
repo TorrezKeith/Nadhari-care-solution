@@ -13,18 +13,16 @@ export default function CheckoutConfirmation({ order, whatsappNumber, onBackToSh
   }
 
   return (
-    <div className="mx-auto max-w-[440px] px-6 py-24 text-center">
-      <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#3AAA35]">
-        <Check size={22} color="#FFFFFF" />
+    <div className="mx-auto max-w-[460px] px-6 py-20 text-center">
+      <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-leaf-500 text-brand-900 shadow-[0_10px_24px_rgba(140,197,56,0.4)]">
+        <Check size={30} strokeWidth={3} />
       </div>
 
-      <h2 className="mb-2 font-serif text-2xl font-semibold text-[#10223B]">
-        Order placed
-      </h2>
+      <h2 className="mb-2 text-[28px] font-bold text-brand-900">Order placed</h2>
 
-      <p className="mb-7 text-sm leading-relaxed text-[#5A6B7A]">
-        This is a prototype, so no real payment was processed. Tap the button
-        below to send your order to us on WhatsApp so we can get in touch.
+      <p className="mb-7 text-sm leading-relaxed text-muted">
+        This is a prototype, so no real payment was processed. Tap the button below to send your
+        order to us on WhatsApp so we can get in touch.
       </p>
 
       <div className="flex flex-col items-center gap-3">
@@ -33,16 +31,16 @@ export default function CheckoutConfirmation({ order, whatsappNumber, onBackToSh
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 rounded-md bg-[#25D366] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1EB958]"
+            className="flex items-center gap-2 rounded-xl bg-[#25D366] px-6 py-3 text-sm font-bold text-white hover:bg-[#1EB958]"
           >
-            <MessageCircle size={16} />
+            <MessageCircle size={17} />
             Send order on WhatsApp
           </a>
         )}
 
         <button
           onClick={onBackToShop}
-          className="rounded-md bg-[#1D4E89] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#173F70]"
+          className="rounded-xl border border-line bg-white px-6 py-3 text-sm font-semibold text-brand-800 hover:border-brand-500"
         >
           Back to shop
         </button>

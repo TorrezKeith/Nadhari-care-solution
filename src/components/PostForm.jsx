@@ -19,15 +19,15 @@ export default function PostForm({ onCancel, onSubmit }) {
 
   const canSubmit = form.title.trim() && form.price && form.location.trim();
 
-  const labelClass = "mb-1.5 block text-[13px] font-medium text-[#3D4E49]";
+  const labelClass = "mb-1.5 block text-[13px] font-medium text-[#33465C]";
 
   const inputClass =
-    "box-border w-full rounded-md border border-[#C9D8DE] bg-white px-3.5 py-3 text-sm text-[#10223B] outline-none transition focus:border-[#1D4E89]";
+    "box-border w-full rounded-xl border border-line bg-white px-3.5 py-3 text-sm text-brand-900 outline-none transition focus:border-brand-500";
 
   return (
     <div className="mx-auto max-w-[560px] px-6 pb-16 pt-8">
       <div className="mb-7 flex items-center justify-between">
-        <h2 className="font-serif text-2xl font-semibold text-[#10223B]">
+        <h2 className="font-display text-2xl font-bold text-brand-900">
           Add inventory item
         </h2>
 
@@ -36,7 +36,7 @@ export default function PostForm({ onCancel, onSubmit }) {
           aria-label="Cancel"
           className="border-0 bg-transparent p-1"
         >
-          <X size={20} color="#5A6B7A" />
+          <X size={20} color="#5B6B7F" />
         </button>
       </div>
 
@@ -116,9 +116,9 @@ export default function PostForm({ onCancel, onSubmit }) {
         <button
           disabled={!canSubmit}
           onClick={() => onSubmit(form)}
-          className={`mt-1 rounded-md px-5 py-[13px] text-[15px] font-semibold text-white ${
+          className={`mt-1 rounded-xl px-5 py-[13px] text-[15px] font-semibold text-white ${
             canSubmit
-              ? "bg-[#1D4E89] hover:bg-[#173F70]"
+              ? "bg-brand-700 hover:bg-brand-800"
               : "cursor-not-allowed bg-[#B7C4CC]"
           }`}
         >
