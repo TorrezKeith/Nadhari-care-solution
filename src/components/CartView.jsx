@@ -3,6 +3,7 @@ import {
   ShoppingCart,
   Trash2,
 } from "lucide-react";
+import { formatPrice } from "../lib/formatPrice.js";
 
 export default function CartView({
   cart,
@@ -49,20 +50,6 @@ export default function CartView({
             key={item.cartId}
             className="flex items-center gap-4 border-b border-[#E1EAEE] py-4"
           >
-            <div className="h-14 w-14 shrink-0 overflow-hidden bg-[#EEF4F6]">
-              {item.image ? (
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-lg">
-                  🏥
-                </div>
-              )}
-            </div>
-
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-medium text-[#10223B]">
                 {item.title}
@@ -71,7 +58,7 @@ export default function CartView({
             </div>
 
             <div className="shrink-0 font-serif text-base font-semibold text-[#10223B]">
-              ${item.price}
+              {formatPrice(item.price)}
             </div>
 
             <button
@@ -88,7 +75,7 @@ export default function CartView({
       <div className="mb-6 flex items-center justify-between border-t border-[#D6E2E8] py-5">
         <span className="text-[15px] font-medium text-[#3D4E49]">Total</span>
         <span className="font-serif text-2xl font-semibold text-[#10223B]">
-          ${total}
+          {formatPrice(total)}
         </span>
       </div>
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ArrowLeft, Package, LogOut, Mail } from "lucide-react";
 import { supabase } from "../lib/supabaseClient.js";
+import { formatPrice } from "../lib/formatPrice.js";
 
 export default function ProfilePage({ session, onBack, onLogout }) {
   const [orders, setOrders] = useState([]);

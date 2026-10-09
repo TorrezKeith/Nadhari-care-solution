@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { X, ImagePlus } from "lucide-react";
+import { X } from "lucide-react";
 
 const CATEGORIES = ["All", "Devices", "Consumables", "Spare Parts", "Furniture", "Lab Equipment"];
 
@@ -11,26 +11,10 @@ export default function PostForm({ onCancel, onSubmit }) {
     price: "",
     location: "",
     description: "",
-    image: null,
   });
 
   const update = (field) => (e) => {
     setForm((current) => ({ ...current, [field]: e.target.value }));
-  };
-
-  const handleImageChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      setForm((current) => ({ ...current, image: reader.result }));
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const removeImage = () => {
-    setForm((current) => ({ ...current, image: null }));
   };
 
   const canSubmit = form.title.trim() && form.price && form.location.trim();
@@ -57,38 +41,6 @@ export default function PostForm({ onCancel, onSubmit }) {
       </div>
 
       <div className="flex flex-col gap-5">
-        <div>
-          <label className={labelClass}>Photo</label>
-
-          {form.image ? (
-            <div className="relative w-full overflow-hidden rounded-md border border-[#C9D8DE]">
-              <img
-                src={form.image}
-                alt="Item preview"
-                className="h-[180px] w-full object-cover"
-              />
-              <button
-                onClick={removeImage}
-                aria-label="Remove photo"
-                className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 shadow-sm"
-              >
-                <X size={15} color="#10223B" />
-              </button>
-            </div>
-          ) : (
-            <label className="flex h-[120px] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-md border border-dashed border-[#C9D8DE] bg-white text-[#5A6B7A] transition hover:border-[#1D4E89] hover:text-[#1D4E89]">
-              <ImagePlus size={22} />
-              <span className="text-sm">Click to upload a photo</span>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageChange}
-                className="hidden"
-              />
-            </label>
-          )}
-        </div>
-
         <div>
           <label className={labelClass}>Item name</label>
           <input
@@ -130,7 +82,7 @@ export default function PostForm({ onCancel, onSubmit }) {
 
         <div className="flex flex-col gap-3.5 sm:flex-row">
           <div className="flex-1">
-            <label className={labelClass}>Price (USD)</label>
+            <label className={labelClass}>Price (KSh)</label>
             <input
               className={inputClass}
               value={form.price}

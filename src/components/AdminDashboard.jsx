@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 
 import Tag from "./Tag.jsx";
+import { formatPrice } from "../lib/formatPrice.js";
 
 export default function AdminDashboard({
   listings,
@@ -66,8 +67,8 @@ export default function AdminDashboard({
 
             </div>
 
-            <div className="w-[60px] shrink-0 text-right font-serif text-base font-semibold text-[#10223B]">
-              ${item.price}
+            <div className="min-w-[90px] shrink-0 text-right font-serif text-base font-semibold text-[#10223B]">
+              {formatPrice(item.price)}
             </div>
 
             <button

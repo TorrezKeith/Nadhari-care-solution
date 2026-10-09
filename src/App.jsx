@@ -15,6 +15,7 @@ import { supabase } from "./lib/supabaseClient.js";
 
 const CATEGORIES = ["All", "Devices", "Consumables", "Spare Parts", "Furniture", "Lab Equipment"];
 const ADMIN_EMAIL = "nadharicare@gmail.com";
+const WHATSAPP_NUMBER = "254114064972"; // digits only: country code + number, no + or leading 0
 
 export default function App() {
   const [listings, setListings] = useState([]);
@@ -25,6 +26,7 @@ export default function App() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [search, setSearch] = useState("");
   const [entering, setEntering] = useState(false);
+  const [lastOrder, setLastOrder] = useState(null);
 
   const isAdmin = session?.user?.email === ADMIN_EMAIL;
 
@@ -88,7 +90,6 @@ export default function App() {
       location: form.location,
       description:
         form.description || "No additional details provided.",
-      image: form.image || null,
     };
 
     const { error } = await supabase.from("listings").insert(newItem);
@@ -130,6 +131,7 @@ export default function App() {
       });
     }
 
+    setLastOrder({ items: cart, total });
     setCart([]);
     setView({ name: "checkoutDone" });
   };
@@ -232,6 +234,8 @@ export default function App() {
 
           {view.name === "checkoutDone" && (
             <CheckoutConfirmation
+              order={lastOrder}
+              whatsappNumber={WHATSAPP_NUMBER}
               onBackToShop={goHome}
             />
           )}
