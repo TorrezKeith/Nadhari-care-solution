@@ -1,9 +1,22 @@
+import { useState } from "react";
 import { ArrowLeft, ShoppingCart, Trash2 } from "lucide-react";
+import Spinner from "./Spinner.jsx";
 import { formatPrice } from "../lib/formatPrice.js";
 import { categoryStyle } from "../lib/categories.js";
 
 export default function CartView({ cart, onBack, onRemove, onCheckout }) {
+  const [placing, setPlacing] = useState(false);
   const total = cart.reduce((sum, item) => sum + item.price, 0);
+
+  const handleCheckout = async () => {
+    if (placing) return;
+    setPlacing(true);
+    try {
+      await onCheckout();
+    } finally {
+      setPlacing(false);
+    }
+  };
 
   if (cart.length === 0) {
     return (
@@ -25,6 +38,13 @@ export default function CartView({ cart, onBack, onRemove, onCheckout }) {
 
   return (
     <div className="mx-auto max-w-[680px] px-5 pb-16 pt-8 sm:px-6">
+      {placing && (
+        <div className="fixed inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-white/85 backdrop-blur-sm">
+          <Spinner size={64} />
+          <p className="font-display text-lg font-bold text-brand-900">Placing your order...</p>
+        </div>
+      )}
+
       <button
         onClick={onBack}
         className="mb-6 flex items-center gap-2 border-0 bg-transparent p-0 text-sm font-medium text-muted hover:text-brand-900"
@@ -68,10 +88,18 @@ export default function CartView({ cart, onBack, onRemove, onCheckout }) {
       </div>
 
       <button
-        onClick={onCheckout}
-        className="w-full rounded-xl bg-leaf-500 px-5 py-[14px] text-[15px] font-bold text-brand-900 hover:bg-[#9DD64A]"
+        onClick={handleCheckout}
+        disabled={placing}
+        className="flex w-full items-center justify-center gap-2 rounded-xl bg-leaf-500 px-5 py-[14px] text-[15px] font-bold text-brand-900 hover:bg-[#9DD64A] disabled:cursor-wait disabled:opacity-80"
       >
-        Checkout
+        {placing ? (
+          <>
+            <Spinner size={16} />
+            Placing your order...
+          </>
+        ) : (
+          "Checkout"
+        )}
       </button>
     </div>
   );

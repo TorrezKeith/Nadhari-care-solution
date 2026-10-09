@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Lock, Mail, KeyRound } from "lucide-react";
 import { supabase } from "../lib/supabaseClient.js";
+import Spinner from "./Spinner.jsx";
 
 export default function AdminGate({
   onUnlock,
@@ -80,9 +81,16 @@ export default function AdminGate({
         <button
           onClick={submit}
           disabled={loading}
-          className="mt-1 w-full rounded-xl bg-brand-700 px-[18px] py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-800 disabled:opacity-60"
+          className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-[18px] py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-800 disabled:opacity-60"
         >
-          {loading ? "Checking..." : "Log in"}
+          {loading ? (
+            <>
+              <Spinner size={15} />
+              Checking...
+            </>
+          ) : (
+            "Log in"
+          )}
         </button>
 
         <button

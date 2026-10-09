@@ -62,7 +62,18 @@ export default function ProfilePage({ session, onBack, onLogout }) {
       </h2>
 
       {loading ? (
-        <p className="text-sm text-muted">Loading your orders...</p>
+        <div className="flex flex-col gap-4" role="status" aria-label="Loading your orders">
+          {[0, 1].map((i) => (
+            <div key={i} className="rounded-2xl border border-line bg-white p-5" aria-hidden="true">
+              <div className="mb-4 flex items-center justify-between">
+                <div className="skeleton h-4 w-24" />
+                <div className="skeleton h-5 w-28" />
+              </div>
+              <div className="skeleton mb-2 h-4 w-3/5" />
+              <div className="skeleton h-4 w-2/5" />
+            </div>
+          ))}
+        </div>
       ) : orders.length === 0 ? (
         <div className="border border-dashed border-line px-6 py-16 text-center">
           <Package size={26} color="#8A99AB" className="mx-auto mb-3" />

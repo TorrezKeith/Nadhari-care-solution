@@ -3,10 +3,11 @@ import { ArrowRight, MapPin, ShieldCheck } from "lucide-react";
 import { formatPrice } from "../lib/formatPrice.js";
 import { categoryStyle } from "../lib/categories.js";
 import Arcs from "./Arcs.jsx";
+import Spinner from "./Spinner.jsx";
 
 const CATEGORIES = ["All", "Devices", "Consumables", "Spare Parts", "Furniture", "Lab Equipment"];
 
-function Hero({ count }) {
+function Hero({ count, loading }) {
   return (
     <section className="mx-auto max-w-[1120px] px-5 pb-6 pt-6 sm:px-8 sm:pt-8">
       <div className="relative overflow-hidden rounded-3xl bg-brand-900 px-7 py-10 text-white sm:px-12 sm:py-14">
@@ -20,7 +21,7 @@ function Hero({ count }) {
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <span className="rounded-full bg-leaf-500 px-4 py-2 text-sm font-bold text-brand-900">
-              {count} item{count !== 1 ? "s" : ""} available
+              {loading ? "Loading items..." : `${count} item${count !== 1 ? "s" : ""} available`}
             </span>
             <span className="flex items-center gap-2 text-sm text-white/75">
               <ShieldCheck size={16} className="text-leaf-500" />
@@ -62,6 +63,24 @@ function CategoryStrip({ activeCategory, setActiveCategory }) {
             </button>
           );
         })}
+      </div>
+    </div>
+  );
+}
+
+function SkeletonCard() {
+  return (
+    <div className="rounded-2xl border border-line bg-white p-5" aria-hidden="true">
+      <div className="flex items-start justify-between">
+        <div className="skeleton h-12 w-12 rounded-2xl" />
+        <div className="skeleton h-6 w-20 rounded-full" />
+      </div>
+      <div className="skeleton mt-4 h-4 w-4/5" />
+      <div className="skeleton mt-2 h-4 w-3/5" />
+      <div className="skeleton mt-4 h-3 w-2/5" />
+      <div className="mt-5 flex items-end justify-between border-t border-line pt-4">
+        <div className="skeleton h-7 w-28" />
+        <div className="skeleton h-4 w-12" />
       </div>
     </div>
   );
@@ -117,11 +136,21 @@ function ListingCard({ item, onOpen }) {
 export default function HomePage({ activeCategory, setActiveCategory, filtered, loading, onOpenListing }) {
   return (
     <div className="min-h-screen bg-brand-50">
-      <Hero count={filtered.length} />
+      <Hero count={filtered.length} loading={loading} />
       <CategoryStrip activeCategory={activeCategory} setActiveCategory={setActiveCategory} />
       <main className="mx-auto max-w-[1120px] px-5 pb-20 pt-2 sm:px-8">
         {loading ? (
-          <div className="py-20 text-center text-sm text-muted">Loading the shop...</div>
+          <div>
+            <div className="mb-8 mt-2 flex flex-col items-center gap-3">
+              <Spinner size={44} />
+              <p className="text-sm font-medium text-muted">Stocking the shelves...</p>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <SkeletonCard key={i} />
+              ))}
+            </div>
+          </div>
         ) : filtered.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[#BFD0E0] bg-white px-6 py-20 text-center">
             <h2 className="text-2xl font-bold text-brand-900">Nothing found yet</h2>

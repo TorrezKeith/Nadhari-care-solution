@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Mail, Lock, ArrowLeft } from "lucide-react";
 import { supabase } from "../lib/supabaseClient.js";
+import Spinner from "./Spinner.jsx";
 
 export default function AuthGate({ onAuthenticated, onBack }) {
   const [mode, setMode] = useState("login");
@@ -125,9 +126,18 @@ export default function AuthGate({ onAuthenticated, onBack }) {
         <button
           onClick={submit}
           disabled={loading}
-          className="mt-1.5 w-full rounded-xl bg-brand-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-800 disabled:opacity-60"
+          className="mt-1.5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-800 disabled:opacity-60"
         >
-          {loading ? "Please wait..." : mode === "login" ? "Log in" : "Sign up"}
+          {loading ? (
+            <>
+              <Spinner size={15} />
+              Please wait...
+            </>
+          ) : mode === "login" ? (
+            "Log in"
+          ) : (
+            "Sign up"
+          )}
         </button>
 
         <button
