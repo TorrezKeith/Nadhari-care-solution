@@ -219,6 +219,7 @@ export default function App() {
               item={view.item}
               onBack={goHome}
               onAddToCart={handleAddToCart}
+              onGoToCart={() => setView({ name: "cart" })}
             />
           )}
 
