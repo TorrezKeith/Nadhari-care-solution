@@ -43,17 +43,20 @@ export default function Header({
           />
         </div>
 
-        <div className="ml-auto flex gap-2.5">
+        <div className="ml-auto flex gap-1.5 sm:gap-2.5">
           {isLoggedIn && (
             <IconButton onClick={onProfile} aria-label="Your profile">
               <UserCircle size={17} />
+              <span className="text-[13px] font-semibold">Profile</span>
             </IconButton>
           )}
           <IconButton onClick={onAdmin} aria-label="Admin">
             <Lock size={16} />
+            <span className="text-[13px] font-semibold">Admin</span>
           </IconButton>
           <IconButton onClick={onCart} badge={cartCount} aria-label="Cart">
             <ShoppingCart size={17} />
+            <span className="text-[13px] font-semibold">Cart</span>
           </IconButton>
         </div>
       </div>
