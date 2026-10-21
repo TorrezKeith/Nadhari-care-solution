@@ -12,6 +12,7 @@ import AdminGate from "./components/AdminGate.jsx";
 import AdminDashboard from "./components/AdminDashboard.jsx";
 import PostForm from "./components/PostForm.jsx";
 import { supabase } from "./lib/supabaseClient.js";
+import { uploadListingImage, removeListingImage } from "./lib/imageUpload.js";
 
 const ADMIN_EMAIL = "nadharicare@gmail.com";
 const WHATSAPP_NUMBER = "254114064972"; // digits only: country code + number, no + or leading 0
@@ -79,7 +80,12 @@ export default function App() {
     return matchesCategory && matchesSearch;
   });
 
+  // Throws on failure so PostForm can show the error and stay open
   const handlePublish = async (form) => {
+    const imageUrl = form.imageFile
+      ? await uploadListingImage(form.imageFile)
+      : null;
+
     const newItem = {
       id: "MC-" + Date.now(),
       title: form.title,
@@ -89,18 +95,24 @@ export default function App() {
       location: form.location,
       description:
         form.description || "No additional details provided.",
+      image_url: imageUrl,
     };
 
     const { error } = await supabase.from("listings").insert(newItem);
-    if (!error) {
-      await loadListings();
-      setView({ name: "admin" });
+    if (error) {
+      await removeListingImage(imageUrl); // don't leave an orphaned photo
+      throw new Error("Couldn't publish: " + error.message);
     }
+
+    await loadListings();
+    setView({ name: "admin" });
   };
 
   const handleDelete = async (id) => {
+    const imageUrl = listings.find((l) => l.id === id)?.image_url;
     const { error } = await supabase.from("listings").delete().eq("id", id);
     if (!error) {
+      await removeListingImage(imageUrl);
       await loadListings();
     }
   };

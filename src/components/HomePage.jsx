@@ -4,6 +4,7 @@ import { formatPrice } from "../lib/formatPrice.js";
 import { categoryStyle } from "../lib/categories.js";
 import Arcs from "./Arcs.jsx";
 import Spinner from "./Spinner.jsx";
+import ListingImage from "./ListingImage.jsx";
 
 const CATEGORIES = ["All", "Devices", "Consumables", "Spare Parts", "Furniture", "Lab Equipment"];
 
@@ -70,11 +71,10 @@ function CategoryStrip({ activeCategory, setActiveCategory }) {
 
 function SkeletonCard() {
   return (
-    <div className="rounded-2xl border border-line bg-white p-5" aria-hidden="true">
-      <div className="flex items-start justify-between">
-        <div className="skeleton h-12 w-12 rounded-2xl" />
-        <div className="skeleton h-6 w-20 rounded-full" />
-      </div>
+    <div className="overflow-hidden rounded-2xl border border-line bg-white" aria-hidden="true">
+      <div className="skeleton aspect-[4/3] w-full" />
+      <div className="p-5">
+      <div className="skeleton h-6 w-20 rounded-full" />
       <div className="skeleton mt-4 h-4 w-4/5" />
       <div className="skeleton mt-2 h-4 w-3/5" />
       <div className="skeleton mt-4 h-3 w-2/5" />
@@ -82,24 +82,22 @@ function SkeletonCard() {
         <div className="skeleton h-7 w-28" />
         <div className="skeleton h-4 w-12" />
       </div>
+      </div>
     </div>
   );
 }
 
 function ListingCard({ item, onOpen }) {
   const isNew = item.condition?.startsWith("New");
-  const { icon: Icon, bg, fg } = categoryStyle(item.category);
   return (
     <article
       onClick={() => onOpen(item)}
       className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_2px_10px_rgba(11,37,69,0.04)] hover:-translate-y-1 hover:border-brand-500 hover:shadow-[0_16px_36px_rgba(28,90,167,0.14)]"
     >
+      <ListingImage item={item} iconSize={44} className="aspect-[4/3] w-full" />
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
-          <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${bg} ${fg}`}>
-            <Icon size={22} />
-          </span>
-          <div className="flex flex-wrap justify-end gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             <span className="rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-800">
               {item.category}
             </span>

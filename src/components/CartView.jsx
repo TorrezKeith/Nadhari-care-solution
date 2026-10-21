@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { ArrowLeft, ShoppingCart, Trash2 } from "lucide-react";
 import Spinner from "./Spinner.jsx";
+import ListingImage from "./ListingImage.jsx";
 import { formatPrice } from "../lib/formatPrice.js";
-import { categoryStyle } from "../lib/categories.js";
 
 export default function CartView({ cart, onBack, onRemove, onCheckout }) {
   const [placing, setPlacing] = useState(false);
@@ -57,12 +57,9 @@ export default function CartView({ cart, onBack, onRemove, onCheckout }) {
 
       <div className="mb-5 overflow-hidden rounded-2xl border border-line bg-white">
         {cart.map((item) => {
-          const { icon: Icon, bg, fg } = categoryStyle(item.category);
           return (
             <div key={item.cartId} className="flex items-center gap-4 border-b border-line px-4 py-4 last:border-b-0">
-              <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${bg} ${fg}`}>
-                <Icon size={20} />
-              </span>
+              <ListingImage item={item} iconSize={20} className="h-11 w-11 shrink-0 rounded-xl" />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-semibold text-brand-900">{item.title}</div>
                 <div className="mt-0.5 text-xs text-[#8A99AB]">{item.id}</div>

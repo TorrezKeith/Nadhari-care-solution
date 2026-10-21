@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 
 import Tag from "./Tag.jsx";
+import ListingImage from "./ListingImage.jsx";
 import { formatPrice } from "../lib/formatPrice.js";
 
 export default function AdminDashboard({
@@ -49,6 +50,8 @@ export default function AdminDashboard({
             key={item.id}
             className="flex flex-wrap items-center gap-3.5 border-b border-line px-4 py-3.5 last:border-b-0"
           >
+
+            <ListingImage item={item} iconSize={20} className="h-12 w-12 shrink-0 rounded-xl" />
 
             <div className="w-[62px] shrink-0 text-[11px] text-[#8A99AB]">
               {item.id}

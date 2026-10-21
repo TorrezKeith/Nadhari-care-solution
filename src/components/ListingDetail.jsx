@@ -11,6 +11,7 @@ import {
   Plus,
 } from "lucide-react";
 import Tag from "./Tag.jsx";
+import ListingImage from "./ListingImage.jsx";
 import { formatPrice } from "../lib/formatPrice.js";
 import { categoryStyle } from "../lib/categories.js";
 
@@ -35,10 +36,16 @@ export default function ListingDetail({ item, onBack, onAddToCart, onGoToCart })
       </button>
 
       <div className="rounded-3xl border border-line bg-white p-6 shadow-[0_2px_12px_rgba(11,37,69,0.04)] sm:p-9">
+        {item.image_url && (
+          <ListingImage item={item} className="mb-6 aspect-[4/3] w-full rounded-2xl" />
+        )}
+
         <div className="flex items-start gap-4">
-          <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${bg} ${fg}`}>
-            <Icon size={26} />
-          </span>
+          {!item.image_url && (
+            <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${bg} ${fg}`}>
+              <Icon size={26} />
+            </span>
+          )}
           <div className="min-w-0">
             <div className="mb-1 text-xs font-medium text-[#8A99AB]">{item.id}</div>
             <h2 className="text-[26px] font-bold leading-tight text-brand-900 sm:text-[32px]">{item.title}</h2>
