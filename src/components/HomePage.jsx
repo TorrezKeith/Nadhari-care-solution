@@ -6,7 +6,7 @@ import Arcs from "./Arcs.jsx";
 import Spinner from "./Spinner.jsx";
 import ListingImage from "./ListingImage.jsx";
 
-const CATEGORIES = ["All", "Devices", "Consumables", "Spare Parts", "Furniture", "Lab Equipment"];
+const CATEGORIES = ["All", "Devices", "Consumables", "Furniture", "Lab Equipment"];
 
 function Hero({ count, loading }) {
   return (

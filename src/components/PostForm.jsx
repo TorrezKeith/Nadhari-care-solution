@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { X, ImagePlus, Trash2 } from "lucide-react";
 import Spinner from "./Spinner.jsx";
 
-const CATEGORIES = ["All", "Devices", "Consumables", "Spare Parts", "Furniture", "Lab Equipment"];
+const CATEGORIES = ["All", "Devices", "Consumables", "Furniture", "Lab Equipment"];
 
 export default function PostForm({ onCancel, onSubmit }) {
   const [form, setForm] = useState({
