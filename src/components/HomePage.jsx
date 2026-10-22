@@ -1,5 +1,5 @@
-import React from "react";
-import { ArrowRight, MapPin, ShieldCheck } from "lucide-react";
+import React, { useState } from "react";
+import { ArrowRight, MapPin, ShieldCheck, RotateCcw } from "lucide-react";
 import { formatPrice } from "../lib/formatPrice.js";
 import { categoryStyle } from "../lib/categories.js";
 import Arcs from "./Arcs.jsx";
@@ -7,6 +7,126 @@ import Spinner from "./Spinner.jsx";
 import ListingImage from "./ListingImage.jsx";
 
 const CATEGORIES = ["All", "Devices", "Consumables", "Furniture", "Lab Equipment"];
+
+const DEFAULT_FILTERS = { condition: "all", min: "", max: "", sort: "newest" };
+
+// Remembered while the page is open, so filters survive going into an item and back
+let savedFilters = DEFAULT_FILTERS;
+
+const CONDITION_OPTIONS = [
+  { id: "all", label: "All" },
+  { id: "new", label: "New" },
+  { id: "used", label: "Used" },
+];
+
+const SORT_OPTIONS = [
+  { id: "newest", label: "Newest first" },
+  { id: "price-asc", label: "Price: low to high" },
+  { id: "price-desc", label: "Price: high to low" },
+];
+
+function filtersAreActive(f) {
+  return (
+    f.condition !== DEFAULT_FILTERS.condition ||
+    f.min !== DEFAULT_FILTERS.min ||
+    f.max !== DEFAULT_FILTERS.max ||
+    f.sort !== DEFAULT_FILTERS.sort
+  );
+}
+
+function FilterLabel({ children }) {
+  return (
+    <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-muted">
+      {children}
+    </span>
+  );
+}
+
+function FilterBar({ filters, onChange, onReset, active }) {
+  const numberInput =
+    "w-[92px] rounded-lg border border-line bg-brand-50 px-3 py-2 text-sm text-brand-900 placeholder:text-[#8A99AB]";
+
+  return (
+    <div className="mx-auto max-w-[1120px] px-5 pb-5 sm:px-8">
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-4 rounded-2xl border border-line bg-white p-4">
+        <div>
+          <FilterLabel>Condition</FilterLabel>
+          <div role="group" aria-label="Condition" className="inline-flex rounded-xl bg-brand-100 p-1">
+            {CONDITION_OPTIONS.map((opt) => {
+              const selected = filters.condition === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => onChange({ condition: opt.id })}
+                  className={`rounded-lg px-3.5 py-1.5 text-[13px] font-semibold ${
+                    selected
+                      ? "bg-white text-brand-900 shadow-[0_1px_4px_rgba(11,37,69,0.12)]"
+                      : "text-muted hover:text-brand-900"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div>
+          <FilterLabel>Price (KSh)</FilterLabel>
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              inputMode="numeric"
+              aria-label="Minimum price"
+              placeholder="Min"
+              value={filters.min}
+              onChange={(e) => onChange({ min: e.target.value.replace(/\D/g, "") })}
+              className={numberInput}
+            />
+            <span className="text-muted">–</span>
+            <input
+              type="text"
+              inputMode="numeric"
+              aria-label="Maximum price"
+              placeholder="Max"
+              value={filters.max}
+              onChange={(e) => onChange({ max: e.target.value.replace(/\D/g, "") })}
+              className={numberInput}
+            />
+          </div>
+        </div>
+
+        <label className="block">
+          <FilterLabel>Sort by</FilterLabel>
+          <select
+            value={filters.sort}
+            onChange={(e) => onChange({ sort: e.target.value })}
+            className="cursor-pointer rounded-lg border border-line bg-brand-50 px-3 py-2 text-sm font-medium text-brand-900"
+          >
+            {SORT_OPTIONS.map((opt) => (
+              <option key={opt.id} value={opt.id}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {active && (
+          <button
+            type="button"
+            onClick={onReset}
+            className="ml-auto flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold text-brand-700 hover:bg-brand-50"
+          >
+            <RotateCcw size={14} />
+            Reset filters
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 function Hero({ count, loading }) {
   return (
@@ -132,10 +252,53 @@ function ListingCard({ item, onOpen }) {
 }
 
 export default function HomePage({ activeCategory, setActiveCategory, filtered, loading, onOpenListing }) {
+  const [filters, setFilters] = useState(savedFilters);
+
+  const updateFilters = (patch) => {
+    const next = { ...filters, ...patch };
+    savedFilters = next;
+    setFilters(next);
+  };
+
+  const resetFilters = () => {
+    savedFilters = DEFAULT_FILTERS;
+    setFilters(DEFAULT_FILTERS);
+  };
+
+  const resetEverything = () => {
+    resetFilters();
+    setActiveCategory("All");
+  };
+
+  const filtersActive = filtersAreActive(filters);
+
+  // Apply condition + price filters, then sort
+  const min = filters.min === "" ? null : Number(filters.min);
+  const max = filters.max === "" ? null : Number(filters.max);
+
+  const visible = filtered.filter((item) => {
+    const isNew = item.condition?.startsWith("New");
+    if (filters.condition === "new" && !isNew) return false;
+    if (filters.condition === "used" && isNew) return false;
+    const price = Number(item.price) || 0;
+    if (min !== null && price < min) return false;
+    if (max !== null && price > max) return false;
+    return true;
+  });
+
+  if (filters.sort === "price-asc") visible.sort((a, b) => a.price - b.price);
+  if (filters.sort === "price-desc") visible.sort((a, b) => b.price - a.price);
+
   return (
     <div className="min-h-screen bg-brand-50">
-      <Hero count={filtered.length} loading={loading} />
+      <Hero count={visible.length} loading={loading} />
       <CategoryStrip activeCategory={activeCategory} setActiveCategory={setActiveCategory} />
+      <FilterBar
+        filters={filters}
+        onChange={updateFilters}
+        onReset={resetFilters}
+        active={filtersActive}
+      />
       <main className="mx-auto max-w-[1120px] px-5 pb-20 pt-2 sm:px-8">
         {loading ? (
           <div>
@@ -156,12 +319,33 @@ export default function HomePage({ activeCategory, setActiveCategory, filtered, 
               Try another search or category. New items are added as soon as they are checked.
             </p>
           </div>
-        ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((item) => (
-              <ListingCard key={item.id} item={item} onOpen={onOpenListing} />
-            ))}
+        ) : visible.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-[#BFD0E0] bg-white px-6 py-16 text-center">
+            <h2 className="text-2xl font-bold text-brand-900">No items match these filters</h2>
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted">
+              Try a wider price range or a different condition.
+            </p>
+            <button
+              onClick={resetEverything}
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
+            >
+              <RotateCcw size={15} />
+              Reset filters
+            </button>
           </div>
+        ) : (
+          <>
+            <p className="mb-4 text-[13px] text-muted" aria-live="polite">
+              {filtersActive
+                ? `Showing ${visible.length} of ${filtered.length} item${filtered.length !== 1 ? "s" : ""}`
+                : `${visible.length} item${visible.length !== 1 ? "s" : ""}`}
+            </p>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {visible.map((item) => (
+                <ListingCard key={item.id} item={item} onOpen={onOpenListing} />
+              ))}
+            </div>
+          </>
         )}
       </main>
     </div>
