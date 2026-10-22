@@ -49,11 +49,22 @@ export default function WelcomePage({ onEnter }) {
 
       <div className="relative z-10 flex w-full max-w-3xl flex-col items-center">
         <Rise>
-          <img
-            src="/nadhari-logo.jpeg"
-            alt="Nadhari logo"
-            className="mb-6 h-24 w-24 animate-float rounded-full border-4 border-white/90 object-cover shadow-[0_14px_35px_rgba(0,0,0,0.3)]"
-          />
+          <div className="relative mb-7 animate-float">
+            {/* Glow behind the logo */}
+            <div
+              aria-hidden="true"
+              className="absolute -inset-8 rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(15,171,219,0.45) 0%, rgba(15,171,219,0) 70%)",
+              }}
+            />
+            <img
+              src="/nadhari-logo.jpeg"
+              alt="Nadhari logo"
+              className="relative h-36 w-36 rounded-full border-[5px] border-white object-cover shadow-[0_0_0_10px_rgba(255,255,255,0.1),0_18px_45px_rgba(0,0,0,0.4)] sm:h-44 sm:w-44"
+            />
+          </div>
         </Rise>
 
         <Rise delay={80}>
