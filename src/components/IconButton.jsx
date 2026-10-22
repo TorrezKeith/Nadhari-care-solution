@@ -7,7 +7,10 @@ export default function IconButton({ onClick, children, badge, ...rest }) {
     >
       {children}
       {badge > 0 && (
-        <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-leaf-500 px-1 text-[11px] font-bold text-brand-900">
+        <span
+          key={badge}
+          className="animate-badge-pop absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-leaf-500 px-1 text-[11px] font-bold text-brand-900"
+        >
           {badge}
         </span>
       )}

@@ -203,81 +203,83 @@ export default function App() {
             isLoggedIn={!!session}
           />
 
-          {view.name === "home" && (
-            <HomePage
-              activeCategory={activeCategory}
-              setActiveCategory={setActiveCategory}
-              filtered={filtered}
-              loading={listingsLoading}
-              onOpenListing={(item) =>
-                setView({
-                  name: "detail",
-                  item,
-                })
-              }
-            />
-          )}
+          <div key={view.name} className="animate-page-in">
+            {view.name === "home" && (
+              <HomePage
+                activeCategory={activeCategory}
+                setActiveCategory={setActiveCategory}
+                filtered={filtered}
+                loading={listingsLoading}
+                onOpenListing={(item) =>
+                  setView({
+                    name: "detail",
+                    item,
+                  })
+                }
+              />
+            )}
 
-          {view.name === "profile" && session && (
-            <ProfilePage
-              session={session}
-              onBack={goHome}
-              onLogout={handleLogout}
-            />
-          )}
+            {view.name === "profile" && session && (
+              <ProfilePage
+                session={session}
+                onBack={goHome}
+                onLogout={handleLogout}
+              />
+            )}
 
-          {view.name === "detail" && (
-            <ListingDetail
-              item={view.item}
-              onBack={goHome}
-              onAddToCart={handleAddToCart}
-              onGoToCart={() => setView({ name: "cart" })}
-            />
-          )}
+            {view.name === "detail" && (
+              <ListingDetail
+                item={view.item}
+                onBack={goHome}
+                onAddToCart={handleAddToCart}
+                onGoToCart={() => setView({ name: "cart" })}
+              />
+            )}
 
-          {view.name === "cart" && (
-            <CartView
-              cart={cart}
-              onBack={goHome}
-              onRemove={handleRemoveFromCart}
-              onCheckout={handleCheckout}
-            />
-          )}
+            {view.name === "cart" && (
+              <CartView
+                cart={cart}
+                onBack={goHome}
+                onRemove={handleRemoveFromCart}
+                onCheckout={handleCheckout}
+              />
+            )}
 
-          {view.name === "checkoutDone" && (
-            <CheckoutConfirmation
-              order={lastOrder}
-              whatsappNumber={WHATSAPP_NUMBER}
-              onBackToShop={goHome}
-            />
-          )}
+            {view.name === "checkoutDone" && (
+              <CheckoutConfirmation
+                order={lastOrder}
+                whatsappNumber={WHATSAPP_NUMBER}
+                onBackToShop={goHome}
+              />
+            )}
 
-          {view.name === "adminGate" && (
-            <AdminGate
-              onBack={goHome}
-              onUnlock={() => setView({ name: "admin" })}
-            />
-          )}
+            {view.name === "adminGate" && (
+              <AdminGate
+                onBack={goHome}
+                onUnlock={() => setView({ name: "admin" })}
+              />
+            )}
 
-          {view.name === "admin" && (
-            <AdminDashboard
-              listings={listings}
-              onBack={goHome}
-              onAddNew={() =>
-                setView({ name: "adminPost" })
-              }
-              onDelete={handleDelete}
-            />
-          )}
+            {view.name === "admin" && (
+              <AdminDashboard
+                listings={listings}
+                onBack={goHome}
+                onAddNew={() =>
+                  setView({ name: "adminPost" })
+                }
+                onDelete={handleDelete}
+              />
+            )}
 
-          {view.name === "adminPost" && (
-            <PostForm
-              onCancel={() =>
-                setView({ name: "admin" })
-              }
-              onSubmit={handlePublish}
-            />
-          )}
+            {view.name === "adminPost" && (
+              <PostForm
+                onCancel={() =>
+                  setView({ name: "admin" })
+                }
+                onSubmit={handlePublish}
+              />
+            )}
+          </div>
         </div>
       )}
     </div>

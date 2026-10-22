@@ -74,14 +74,14 @@ function SkeletonCard() {
     <div className="overflow-hidden rounded-2xl border border-line bg-white" aria-hidden="true">
       <div className="skeleton aspect-[4/3] w-full" />
       <div className="p-5">
-      <div className="skeleton h-6 w-20 rounded-full" />
-      <div className="skeleton mt-4 h-4 w-4/5" />
-      <div className="skeleton mt-2 h-4 w-3/5" />
-      <div className="skeleton mt-4 h-3 w-2/5" />
-      <div className="mt-5 flex items-end justify-between border-t border-line pt-4">
-        <div className="skeleton h-7 w-28" />
-        <div className="skeleton h-4 w-12" />
-      </div>
+        <div className="skeleton h-6 w-20 rounded-full" />
+        <div className="skeleton mt-4 h-4 w-4/5" />
+        <div className="skeleton mt-2 h-4 w-3/5" />
+        <div className="skeleton mt-4 h-3 w-2/5" />
+        <div className="mt-5 flex items-end justify-between border-t border-line pt-4">
+          <div className="skeleton h-7 w-28" />
+          <div className="skeleton h-4 w-12" />
+        </div>
       </div>
     </div>
   );
@@ -92,7 +92,7 @@ function ListingCard({ item, onOpen }) {
   return (
     <article
       onClick={() => onOpen(item)}
-      className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_2px_10px_rgba(11,37,69,0.04)] hover:-translate-y-1 hover:border-brand-500 hover:shadow-[0_16px_36px_rgba(28,90,167,0.14)]"
+      className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_2px_10px_rgba(11,37,69,0.04)] transition-[transform,box-shadow,border-color] duration-200 ease-out active:translate-y-0 active:scale-[0.99] hover:-translate-y-1 hover:border-brand-500 hover:shadow-[0_16px_36px_rgba(28,90,167,0.14)]"
     >
       <ListingImage item={item} iconSize={44} className="aspect-[4/3] w-full" />
       <div className="flex flex-1 flex-col p-5">
