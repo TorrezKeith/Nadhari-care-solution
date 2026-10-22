@@ -1,5 +1,6 @@
-import { Search, Lock, ShoppingCart, UserCircle } from "lucide-react";
+import { Search, Lock, ShoppingCart, UserCircle, Moon, Sun } from "lucide-react";
 import IconButton from "./IconButton.jsx";
+import useTheme from "../lib/useTheme.js";
 
 export default function Header({
   onHome,
@@ -11,6 +12,9 @@ export default function Header({
   setSearch,
   isLoggedIn,
 }) {
+  const [theme, toggleTheme] = useTheme();
+  const isDark = theme === "dark";
+
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-[1120px] flex-wrap items-center gap-2.5 px-4 py-3 sm:gap-5 sm:px-6 sm:py-4">
@@ -57,6 +61,17 @@ export default function Header({
           <IconButton onClick={onCart} badge={cartCount} aria-label="Cart">
             <ShoppingCart size={17} />
             <span className="text-[13px] font-semibold">Cart</span>
+          </IconButton>
+          <IconButton
+            onClick={toggleTheme}
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            title={isDark ? "Light mode" : "Dark mode"}
+          >
+            {isDark ? (
+              <Sun key="sun" size={17} className="animate-theme-spin" />
+            ) : (
+              <Moon key="moon" size={17} className="animate-theme-spin" />
+            )}
           </IconButton>
         </div>
       </div>

@@ -23,6 +23,7 @@
   --animate-slide-in-right: slideInRight 0.4s ease forwards;
   --animate-page-in: pageIn 0.28s ease-out;
   --animate-badge-pop: badgePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-theme-spin: themeSpin 0.45s ease-out;
 }
 
 /* Soft fade when switching between shop, item, cart, etc. */
@@ -36,6 +37,12 @@
   0% { transform: scale(0.4); }
   60% { transform: scale(1.3); }
   100% { transform: scale(1); }
+}
+
+/* Sun/moon icon spins in when the theme changes */
+@keyframes themeSpin {
+  from { transform: rotate(-90deg) scale(0.4); opacity: 0; }
+  to { transform: rotate(0deg) scale(1); opacity: 1; }
 }
 
 @keyframes slideOutLeft {
@@ -199,4 +206,52 @@ input:focus, textarea:focus, select:focus {
 
 @media (prefers-reduced-motion: reduce) {
   .arc-green, .arc-blue, .arc-line { animation: none; }
+}
+
+
+/* ===================== Dark mode =====================
+   Switched on by the "dark" class on <html> (see useTheme.js).
+   Most colours come from the variables below; the rest are targeted overrides. */
+html.dark {
+  color-scheme: dark;
+  --color-brand-50: #0A1626;   /* page background */
+  --color-brand-100: #17304F;  /* soft tinted surfaces */
+  --color-line: #1D3453;       /* borders */
+  --color-ink: #E6EEF8;        /* main text */
+  --color-muted: #94A7BD;      /* secondary text */
+  --color-leaf-100: #203B1E;
+  --color-leaf-600: #9BD94F;
+}
+
+/* Surfaces */
+.dark .bg-white { background-color: #0F2038; }
+.dark .bg-white\/95,
+.dark .bg-white\/90,
+.dark .bg-white\/85 { background-color: rgba(10, 22, 38, 0.88); }
+.dark .focus-within\:bg-white:focus-within { background-color: #0F2038; }
+.dark .bg-brand-900 { background-color: #12305A; }
+
+/* Text */
+.dark .text-brand-900 { color: #E6EEF8; }
+.dark .text-brand-900.bg-leaf-500 { color: #0B2545; } /* keep dark text on green buttons */
+.dark .text-brand-800 { color: #BCD6F0; }
+.dark .text-brand-700 { color: #6DB8EE; }
+.dark .text-\[\#33465C\] { color: #B9C8DA; }
+.dark .text-\[\#C0392B\] { color: #FF8F80; }
+
+/* Borders and disabled states */
+.dark .border-\[\#BFD0E0\] { border-color: #2D4A6D; }
+.dark .bg-\[\#B7C4CC\] { background-color: #3A4F68; }
+
+/* Category and tag tints */
+.dark .bg-\[\#E3E9F7\] { background-color: #1C2C55; }
+.dark .text-\[\#2F4FA0\] { color: #93AEF7; }
+.dark .bg-\[\#DDF3EC\] { background-color: #12362F; }
+.dark .text-\[\#1B7F62\] { color: #52D3A8; }
+.dark .bg-\[\#D6F1FA\] { background-color: #0E3446; }
+.dark .text-\[\#0B7FA3\] { color: #63CDF0; }
+
+/* Loading skeletons */
+.dark .skeleton {
+  background-image: linear-gradient(90deg, #14263F 0%, #1D3556 50%, #14263F 100%);
 }
