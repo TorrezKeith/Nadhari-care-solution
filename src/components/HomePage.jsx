@@ -180,14 +180,14 @@ function FilterPanel({ filters, onChange, onReset, active, activeCount, counts, 
 
 function Hero({ count, loading }) {
   return (
-    <section className="mx-auto max-w-[1120px] px-5 pb-6 pt-6 sm:px-8 sm:pt-8">
-      <div className="relative overflow-hidden rounded-3xl bg-brand-900 px-7 py-10 text-white sm:px-12 sm:py-14">
-        <Arcs className="pointer-events-none absolute -right-16 -top-10 w-[360px] max-w-none opacity-80 sm:w-[440px]" />
-        <div className="relative max-w-xl">
-          <h1 className="font-display text-[34px] font-bold leading-[1.06] sm:text-[52px]">
+    <section className="mx-auto max-w-[1440px] px-5 pb-6 pt-6 sm:px-8 sm:pt-8 lg:px-10">
+      <div className="relative overflow-hidden rounded-3xl bg-brand-900 px-7 py-10 text-white sm:px-12 sm:py-14 lg:px-16 lg:py-20">
+        <Arcs className="pointer-events-none absolute -right-16 -top-10 w-[360px] max-w-none opacity-80 sm:w-[440px] lg:w-[560px] xl:w-[680px]" />
+        <div className="relative max-w-xl lg:max-w-2xl">
+          <h1 className="font-display text-[clamp(32px,4.4vw,68px)] font-bold leading-[1.06]">
             Quality medical supplies, priced in shillings.
           </h1>
-          <p className="mt-4 max-w-md text-[15px] leading-7 text-white/75 sm:text-base">
+          <p className="mt-4 max-w-md text-[15px] leading-7 text-white/75 sm:text-base lg:max-w-lg lg:text-lg">
             Every item is checked before it is listed, so you know the condition and the price before you order.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -207,7 +207,7 @@ function Hero({ count, loading }) {
 
 function CategoryStrip({ activeCategory, setActiveCategory }) {
   return (
-    <div className="mx-auto max-w-[1120px] px-5 pb-4 sm:px-8">
+    <div className="mx-auto max-w-[1440px] px-5 pb-4 sm:px-8 lg:px-10">
       <div className="flex gap-3 overflow-x-auto pb-2">
         {CATEGORIES.map((cat) => {
           const { icon: Icon, bg, fg } = categoryStyle(cat);
@@ -353,7 +353,7 @@ export default function HomePage({ activeCategory, setActiveCategory, filtered, 
       <Hero count={visible.length} loading={loading} />
       <CategoryStrip activeCategory={activeCategory} setActiveCategory={setActiveCategory} />
 
-      <div className="mx-auto max-w-[1120px] px-5 pb-20 pt-2 sm:px-8 lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <div className="mx-auto max-w-[1440px] px-5 pb-20 pt-2 sm:px-8 lg:px-10 lg:grid lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[272px_minmax(0,1fr)] lg:items-start lg:gap-8">
         <FilterPanel
           filters={filters}
           onChange={updateFilters}
@@ -372,7 +372,7 @@ export default function HomePage({ activeCategory, setActiveCategory, filtered, 
                 <Spinner size={44} />
                 <p className="text-sm font-medium text-muted">Stocking the shelves...</p>
               </div>
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+              <div className="grid gap-5 grid-cols-[repeat(auto-fill,minmax(250px,1fr))]" aria-hidden="true">
                 {Array.from({ length: 6 }).map((_, i) => (
                   <SkeletonCard key={i} />
                 ))}
@@ -406,7 +406,7 @@ export default function HomePage({ activeCategory, setActiveCategory, filtered, 
                   ? `Showing ${visible.length} of ${filtered.length} item${filtered.length !== 1 ? "s" : ""}`
                   : `${visible.length} item${visible.length !== 1 ? "s" : ""}`}
               </p>
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-5 grid-cols-[repeat(auto-fill,minmax(250px,1fr))]">
                 {visible.map((item) => (
                   <ListingCard key={item.id} item={item} onOpen={onOpenListing} />
                 ))}

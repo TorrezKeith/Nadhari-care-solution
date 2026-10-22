@@ -17,7 +17,7 @@ export default function Header({
 
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1120px] flex-wrap items-center gap-2.5 px-4 py-3 sm:gap-5 sm:px-6 sm:py-4">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-2.5 px-4 py-3 sm:gap-5 sm:px-6 sm:py-4 lg:px-10">
         <div
           onClick={onHome}
           role="button"
@@ -37,7 +37,7 @@ export default function Header({
           </span>
         </div>
 
-        <div className="order-3 flex basis-full items-center gap-2 rounded-xl border border-line bg-brand-50 px-3 py-[9px] focus-within:border-brand-500 focus-within:bg-white sm:order-none sm:max-w-[480px] sm:flex-1 sm:basis-auto">
+        <div className="order-3 flex basis-full items-center gap-2 rounded-xl border border-line bg-brand-50 px-3 py-[9px] focus-within:border-brand-500 focus-within:bg-white sm:order-none sm:max-w-[480px] lg:max-w-[620px] sm:flex-1 sm:basis-auto">
           <Search size={16} className="text-muted" />
           <input
             value={search}
