@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowRight, MapPin, ShieldCheck, RotateCcw } from "lucide-react";
+import { ArrowRight, MapPin, ShieldCheck, RotateCcw, SlidersHorizontal, ChevronDown } from "lucide-react";
 import { formatPrice } from "../lib/formatPrice.js";
 import { categoryStyle } from "../lib/categories.js";
 import Arcs from "./Arcs.jsx";
@@ -36,44 +36,109 @@ function filtersAreActive(f) {
 
 function FilterLabel({ children }) {
   return (
-    <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-muted">
+    <span className="mb-2.5 block text-[11px] font-semibold uppercase tracking-wide text-muted">
       {children}
     </span>
   );
 }
 
-function FilterBar({ filters, onChange, onReset, active }) {
+// Left-hand filter column on desktop; a collapsible "Filters" button on phones
+function FilterPanel({ filters, onChange, onReset, active, activeCount, counts, open, onToggle }) {
   const numberInput =
-    "w-[92px] rounded-lg border border-line bg-brand-50 px-3 py-2 text-sm text-brand-900 placeholder:text-[#8A99AB]";
+    "w-full min-w-0 rounded-lg border border-line bg-brand-50 px-3 py-2 text-sm text-brand-900 placeholder:text-[#8A99AB]";
 
   return (
-    <div className="mx-auto max-w-[1120px] px-5 pb-5 sm:px-8">
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-4 rounded-2xl border border-line bg-white p-4">
+    <aside className="mb-5 lg:mb-0">
+      {/* Phone: toggle button */}
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between rounded-2xl border border-line bg-white px-4 py-3 text-sm font-semibold text-brand-900 lg:hidden"
+      >
+        <span className="flex items-center gap-2">
+          <SlidersHorizontal size={16} />
+          Filters
+          {activeCount > 0 && (
+            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-700 px-1.5 text-[11px] font-bold text-white">
+              {activeCount}
+            </span>
+          )}
+        </span>
+        <ChevronDown size={16} className={`transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+
+      <div
+        className={`${
+          open ? "mt-3 block" : "hidden"
+        } rounded-2xl border border-line bg-white p-5 lg:mt-0 lg:block`}
+      >
+        <div className="mb-5 hidden items-center justify-between lg:flex">
+          <h2 className="font-display text-lg font-bold text-brand-900">Filters</h2>
+          {active && (
+            <button
+              type="button"
+              onClick={onReset}
+              className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-[13px] font-semibold text-brand-700 hover:bg-brand-50"
+            >
+              <RotateCcw size={13} />
+              Reset
+            </button>
+          )}
+        </div>
+
         <div>
+          <FilterLabel>Sort by</FilterLabel>
+          <select
+            value={filters.sort}
+            onChange={(e) => onChange({ sort: e.target.value })}
+            aria-label="Sort by"
+            className="w-full cursor-pointer rounded-lg border border-line bg-brand-50 px-3 py-2 text-sm font-medium text-brand-900"
+          >
+            {SORT_OPTIONS.map((opt) => (
+              <option key={opt.id} value={opt.id}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="mt-5 border-t border-line pt-5">
           <FilterLabel>Condition</FilterLabel>
-          <div role="group" aria-label="Condition" className="inline-flex rounded-xl bg-brand-100 p-1">
+          <div role="radiogroup" aria-label="Condition" className="flex flex-col gap-1">
             {CONDITION_OPTIONS.map((opt) => {
               const selected = filters.condition === opt.id;
               return (
                 <button
                   key={opt.id}
                   type="button"
-                  aria-pressed={selected}
+                  role="radio"
+                  aria-checked={selected}
                   onClick={() => onChange({ condition: opt.id })}
-                  className={`rounded-lg px-3.5 py-1.5 text-[13px] font-semibold ${
+                  className={`flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm ${
                     selected
-                      ? "bg-white text-brand-900 shadow-[0_1px_4px_rgba(11,37,69,0.12)]"
-                      : "text-muted hover:text-brand-900"
+                      ? "bg-brand-100 font-semibold text-brand-900"
+                      : "text-muted hover:bg-brand-50 hover:text-brand-900"
                   }`}
                 >
-                  {opt.label}
+                  <span className="flex items-center gap-2.5">
+                    <span
+                      className={`flex h-4 w-4 items-center justify-center rounded-full border-2 ${
+                        selected ? "border-brand-700" : "border-[#B6C2D0]"
+                      }`}
+                    >
+                      {selected && <span className="h-2 w-2 rounded-full bg-brand-700" />}
+                    </span>
+                    {opt.label}
+                  </span>
+                  <span className="text-xs text-muted">{counts[opt.id]}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        <div>
+        <div className="mt-5 border-t border-line pt-5">
           <FilterLabel>Price (KSh)</FilterLabel>
           <div className="flex items-center gap-2">
             <input
@@ -98,33 +163,18 @@ function FilterBar({ filters, onChange, onReset, active }) {
           </div>
         </div>
 
-        <label className="block">
-          <FilterLabel>Sort by</FilterLabel>
-          <select
-            value={filters.sort}
-            onChange={(e) => onChange({ sort: e.target.value })}
-            className="cursor-pointer rounded-lg border border-line bg-brand-50 px-3 py-2 text-sm font-medium text-brand-900"
-          >
-            {SORT_OPTIONS.map((opt) => (
-              <option key={opt.id} value={opt.id}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </label>
-
         {active && (
           <button
             type="button"
             onClick={onReset}
-            className="ml-auto flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold text-brand-700 hover:bg-brand-50"
+            className="mt-5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-line px-3 py-2 text-[13px] font-semibold text-brand-700 hover:bg-brand-50 lg:hidden"
           >
             <RotateCcw size={14} />
             Reset filters
           </button>
         )}
       </div>
-    </div>
+    </aside>
   );
 }
 
@@ -253,6 +303,7 @@ function ListingCard({ item, onOpen }) {
 
 export default function HomePage({ activeCategory, setActiveCategory, filtered, loading, onOpenListing }) {
   const [filters, setFilters] = useState(savedFilters);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const updateFilters = (patch) => {
     const next = { ...filters, ...patch };
@@ -271,6 +322,14 @@ export default function HomePage({ activeCategory, setActiveCategory, filtered, 
   };
 
   const filtersActive = filtersAreActive(filters);
+  const activeCount =
+    (filters.condition !== "all" ? 1 : 0) +
+    (filters.min !== "" || filters.max !== "" ? 1 : 0) +
+    (filters.sort !== "newest" ? 1 : 0);
+
+  // How many items in each condition (for the numbers beside the options)
+  const newCount = filtered.filter((i) => i.condition?.startsWith("New")).length;
+  const counts = { all: filtered.length, new: newCount, used: filtered.length - newCount };
 
   // Apply condition + price filters, then sort
   const min = filters.min === "" ? null : Number(filters.min);
@@ -293,61 +352,69 @@ export default function HomePage({ activeCategory, setActiveCategory, filtered, 
     <div className="min-h-screen bg-brand-50">
       <Hero count={visible.length} loading={loading} />
       <CategoryStrip activeCategory={activeCategory} setActiveCategory={setActiveCategory} />
-      <FilterBar
-        filters={filters}
-        onChange={updateFilters}
-        onReset={resetFilters}
-        active={filtersActive}
-      />
-      <main className="mx-auto max-w-[1120px] px-5 pb-20 pt-2 sm:px-8">
-        {loading ? (
-          <div>
-            <div className="mb-8 mt-2 flex flex-col items-center gap-3">
-              <Spinner size={44} />
-              <p className="text-sm font-medium text-muted">Stocking the shelves...</p>
+
+      <div className="mx-auto max-w-[1120px] px-5 pb-20 pt-2 sm:px-8 lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <FilterPanel
+          filters={filters}
+          onChange={updateFilters}
+          onReset={resetFilters}
+          active={filtersActive}
+          activeCount={activeCount}
+          counts={counts}
+          open={filtersOpen}
+          onToggle={() => setFiltersOpen((o) => !o)}
+        />
+
+        <main>
+          {loading ? (
+            <div>
+              <div className="mb-8 mt-2 flex flex-col items-center gap-3">
+                <Spinner size={44} />
+                <p className="text-sm font-medium text-muted">Stocking the shelves...</p>
+              </div>
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <SkeletonCard key={i} />
+                ))}
+              </div>
             </div>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <SkeletonCard key={i} />
-              ))}
+          ) : filtered.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-[#BFD0E0] bg-white px-6 py-20 text-center">
+              <h2 className="text-2xl font-bold text-brand-900">Nothing found yet</h2>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted">
+                Try another search or category. New items are added as soon as they are checked.
+              </p>
             </div>
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#BFD0E0] bg-white px-6 py-20 text-center">
-            <h2 className="text-2xl font-bold text-brand-900">Nothing found yet</h2>
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted">
-              Try another search or category. New items are added as soon as they are checked.
-            </p>
-          </div>
-        ) : visible.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#BFD0E0] bg-white px-6 py-16 text-center">
-            <h2 className="text-2xl font-bold text-brand-900">No items match these filters</h2>
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted">
-              Try a wider price range or a different condition.
-            </p>
-            <button
-              onClick={resetEverything}
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
-            >
-              <RotateCcw size={15} />
-              Reset filters
-            </button>
-          </div>
-        ) : (
-          <>
-            <p className="mb-4 text-[13px] text-muted" aria-live="polite">
-              {filtersActive
-                ? `Showing ${visible.length} of ${filtered.length} item${filtered.length !== 1 ? "s" : ""}`
-                : `${visible.length} item${visible.length !== 1 ? "s" : ""}`}
-            </p>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {visible.map((item) => (
-                <ListingCard key={item.id} item={item} onOpen={onOpenListing} />
-              ))}
+          ) : visible.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-[#BFD0E0] bg-white px-6 py-16 text-center">
+              <h2 className="text-2xl font-bold text-brand-900">No items match these filters</h2>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted">
+                Try a wider price range or a different condition.
+              </p>
+              <button
+                onClick={resetEverything}
+                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
+              >
+                <RotateCcw size={15} />
+                Reset filters
+              </button>
             </div>
-          </>
-        )}
-      </main>
+          ) : (
+            <>
+              <p className="mb-4 text-[13px] text-muted" aria-live="polite">
+                {filtersActive
+                  ? `Showing ${visible.length} of ${filtered.length} item${filtered.length !== 1 ? "s" : ""}`
+                  : `${visible.length} item${visible.length !== 1 ? "s" : ""}`}
+              </p>
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                {visible.map((item) => (
+                  <ListingCard key={item.id} item={item} onOpen={onOpenListing} />
+                ))}
+              </div>
+            </>
+          )}
+        </main>
+      </div>
     </div>
   );
 }
