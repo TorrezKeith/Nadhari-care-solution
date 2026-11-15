@@ -76,7 +76,7 @@ export default function WelcomePage({ onEnter }) {
 
         <Rise delay={160}>
           <h1 className="mt-5 font-display text-[40px] font-bold leading-[1.05] text-white sm:text-[64px]">
-            Medical supplies you can <span className="text-leaf-500">trust</span>, from people who care.
+            Medical supplies you can <span className="text-leaf-500">trust</span>, From people who care.
           </h1>
         </Rise>
 
