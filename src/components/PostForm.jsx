@@ -58,7 +58,7 @@ export default function PostForm({ onCancel, onSubmit }) {
   };
 
   const canSubmit =
-    form.title.trim() && form.price && form.location.trim() && !submitting;
+    form.title.trim() && Number(form.price) > 0 && form.location.trim() && !submitting;
 
   const labelClass = "mb-1.5 block text-[13px] font-medium text-[#33465C]";
 
@@ -153,7 +153,9 @@ export default function PostForm({ onCancel, onSubmit }) {
             <input
               className={inputClass}
               value={form.price}
-              onChange={update("price")}
+              onChange={(e) =>
+                setForm((c) => ({ ...c, price: e.target.value.replace(/[^\d]/g, "") }))
+              }
               placeholder="0"
               inputMode="numeric"
             />

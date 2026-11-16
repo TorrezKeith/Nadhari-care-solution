@@ -21,8 +21,8 @@ export default function CheckoutConfirmation({ order, whatsappNumber, onBackToSh
       <h2 className="mb-2 text-[28px] font-bold text-brand-900">Order placed</h2>
 
       <p className="mb-7 text-sm leading-relaxed text-muted">
-        This is a prototype, so no real payment was processed. Tap the button below to send your
-        order to us on WhatsApp so we can get in touch.
+        Your order has been recorded. Tap the button below to send it to us on WhatsApp so we can
+        confirm availability, payment and delivery.
       </p>
 
       <div className="flex flex-col items-center gap-3">

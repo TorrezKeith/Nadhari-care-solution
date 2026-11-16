@@ -87,7 +87,7 @@ export default function App() {
       : null;
 
     const newItem = {
-      id: "MC-" + Date.now(),
+      id: "NC-" + Date.now(),
       title: form.title,
       category: form.category,
       condition: form.condition,
@@ -109,12 +109,16 @@ export default function App() {
   };
 
   const handleDelete = async (id) => {
-    const imageUrl = listings.find((l) => l.id === id)?.image_url;
+    const item = listings.find((l) => l.id === id);
+    if (!window.confirm(`Delete "${item?.title || id}"? This can't be undone.`)) return;
+
     const { error } = await supabase.from("listings").delete().eq("id", id);
-    if (!error) {
-      await removeListingImage(imageUrl);
-      await loadListings();
+    if (error) {
+      window.alert("Couldn't delete this item: " + error.message);
+      return;
     }
+    await removeListingImage(item?.image_url);
+    await loadListings();
   };
 
   const handleAddToCart = (item) => {
@@ -255,6 +259,7 @@ export default function App() {
 
             {view.name === "adminGate" && (
               <AdminGate
+                adminEmail={ADMIN_EMAIL}
                 onBack={goHome}
                 onUnlock={() => setView({ name: "admin" })}
               />
