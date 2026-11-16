@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabaseClient.js";
 import Spinner from "./Spinner.jsx";
 
 export default function AdminGate({
+  adminEmail,
   onUnlock,
   onBack,
 }) {
@@ -32,6 +33,12 @@ export default function AdminGate({
 
     if (signInError) {
       setError("Incorrect email or password.");
+      return;
+    }
+
+    if (data.user?.email !== adminEmail) {
+      await supabase.auth.signOut();
+      setError("This account doesn't have admin access.");
       return;
     }
 
