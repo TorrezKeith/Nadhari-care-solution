@@ -15,7 +15,7 @@ import { supabase } from "./lib/supabaseClient.js";
 import { uploadListingImage, removeListingImage } from "./lib/imageUpload.js";
 
 const ADMIN_EMAIL = "nadharicare@gmail.com";
-const WHATSAPP_NUMBER = "254703404549"; // digits only: country code + number, no + or leading 0
+const WHATSAPP_NUMBER = "254703404549 "; // digits only: country code + number, no + or leading 0
 
 export default function App() {
   const [listings, setListings] = useState([]);
