@@ -12,6 +12,7 @@ import CheckoutConfirmation from "./components/CheckoutConfirmation.jsx";
 import AdminGate from "./components/AdminGate.jsx";
 import AdminDashboard from "./components/AdminDashboard.jsx";
 import PostForm from "./components/PostForm.jsx";
+import Spinner from "./components/Spinner.jsx";
 import { supabase } from "./lib/supabaseClient.js";
 import { uploadListingImage, removeListingImage } from "./lib/imageUpload.js";
 
@@ -25,6 +26,7 @@ export default function App() {
   const [cart, setCart] = useState([]);
   const [view, setView] = useState({ name: "welcome" });
   const [session, setSession] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
   const [activeCategory, setActiveCategory] = useState("All");
   const [search, setSearch] = useState("");
   const [entering, setEntering] = useState(false);
@@ -37,14 +39,23 @@ export default function App() {
 
   // Track the logged-in user/session
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-    });
-
     // If the user arrived from a password-reset email link, show the reset form
     if (window.location.hash.includes("type=recovery")) {
       setView({ name: "resetPassword" });
     }
+
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+
+      // Already logged in? Skip the welcome page so a reload stays in the shop
+      if (data.session) {
+        setView((current) =>
+          current.name === "welcome" ? { name: "home" } : current
+        );
+      }
+
+      setAuthReady(true);
+    });
 
     const { data: listener } = supabase.auth.onAuthStateChange(
       (event, newSession) => {
@@ -211,6 +222,15 @@ export default function App() {
   const goAdmin = () => {
     setView({ name: isAdmin ? "admin" : "adminGate" });
   };
+
+  // Wait until we know whether the user is logged in, so the welcome page doesn't flash
+  if (!authReady) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-brand-50">
+        <Spinner size={40} />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen overflow-hidden bg-brand-50 font-sans">
