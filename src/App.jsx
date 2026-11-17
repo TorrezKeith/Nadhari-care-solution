@@ -243,7 +243,7 @@ export default function App() {
         view.name !== "resetPassword" && (
         <div className="animate-slide-in-right">
           <Header
-            onHome={goWelcome}
+            onHome={goHome}
             onCart={() => setView({ name: "cart" })}
             onAdmin={goAdmin}
             onProfile={() => setView({ name: "profile" })}
