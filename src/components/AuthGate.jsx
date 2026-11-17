@@ -53,6 +53,7 @@ export default function AuthGate({ onAuthenticated, onBack }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [signupDone, setSignupDone] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
 
   const emailId = useId();
   const passwordId = useId();
@@ -66,6 +67,7 @@ export default function AuthGate({ onAuthenticated, onBack }) {
     setMode(next);
     setError("");
     setShowPassword(false);
+    setResetSent(false);
   };
 
   const submit = async (e) => {
@@ -106,6 +108,29 @@ export default function AuthGate({ onAuthenticated, onBack }) {
       }
       setSignupDone(true);
     }
+  };
+
+  const sendReset = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (!email.trim()) {
+      setError("Enter the email you signed up with.");
+      return;
+    }
+
+    setLoading(true);
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(
+      email.trim(),
+      { redirectTo: window.location.origin }
+    );
+    setLoading(false);
+
+    if (resetError) {
+      setError(friendlyError(resetError.message));
+      return;
+    }
+    setResetSent(true);
   };
 
   if (signupDone) {
@@ -199,114 +224,217 @@ export default function AuthGate({ onAuthenticated, onBack }) {
       {/* Form panel */}
       <main className="flex items-center justify-center px-6 py-10 sm:px-10">
         <div className="w-full max-w-[420px]">
-          <div
-            role="tablist"
-            aria-label="Log in or sign up"
-            className="mb-7 grid grid-cols-2 rounded-xl bg-brand-100 p-1"
-          >
-            {[
-              { id: "login", label: "Log in" },
-              { id: "signup", label: "Sign up" },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={mode === tab.id}
-                onClick={() => switchMode(tab.id)}
-                className={`rounded-lg px-4 py-2.5 text-sm font-semibold ${
-                  mode === tab.id
-                    ? "bg-white text-brand-900 shadow-[0_1px_4px_rgba(11,37,69,0.12)]"
-                    : "text-muted hover:text-brand-900"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          <h2 className="mb-1.5 font-display text-[28px] font-bold text-brand-900">
-            {isLogin ? "Welcome back" : "Create your account"}
-          </h2>
-          <p className="mb-7 text-sm text-muted">
-            {isLogin
-              ? "Log in to browse the shop and track your orders."
-              : "It only takes a moment. Then you can order and track everything in one place."}
-          </p>
-
-          <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-            <div>
-              <label htmlFor={emailId} className={labelClass}>
-                Email
-              </label>
-              <div className={inputWrap}>
-                <Mail size={16} color="#5B6B7F" />
-                <input
-                  id={emailId}
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="w-full border-0 bg-transparent text-sm text-brand-900 outline-none placeholder:text-[#8A99AB]"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor={passwordId} className={labelClass}>
-                Password
-              </label>
-              <div className={inputWrap}>
-                <Lock size={16} color="#5B6B7F" />
-                <input
-                  id={passwordId}
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  autoComplete={isLogin ? "current-password" : "new-password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={isLogin ? "Your password" : "At least 6 characters"}
-                  className="w-full border-0 bg-transparent text-sm text-brand-900 outline-none placeholder:text-[#8A99AB]"
-                />
+          {mode === "forgot" ? (
+            resetSent ? (
+              <div className="text-center">
+                <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-leaf-100 text-leaf-600">
+                  <MailCheck size={30} />
+                </span>
+                <h2 className="mb-3 font-display text-2xl font-bold text-brand-900">
+                  Check your email
+                </h2>
+                <p className="mb-7 text-sm leading-relaxed text-muted">
+                  If an account exists for{" "}
+                  <strong className="text-brand-900">{email}</strong>, we sent a
+                  link to reset your password. It may take a minute to arrive, so
+                  check your spam folder too.
+                </p>
                 <button
                   type="button"
-                  onClick={() => setShowPassword((s) => !s)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="shrink-0 rounded-md p-1 text-muted hover:text-brand-900"
+                  onClick={() => switchMode("login")}
+                  className="rounded-xl bg-brand-700 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-800"
                 >
-                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                  Back to log in
                 </button>
               </div>
-            </div>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => switchMode("login")}
+                  className="mb-6 flex items-center gap-1.5 border-0 bg-transparent p-0 text-[13px] text-muted hover:text-brand-900"
+                >
+                  <ArrowLeft size={15} />
+                  Back to log in
+                </button>
 
-            {error && (
-              <p
-                role="alert"
-                className="rounded-xl border border-[#C0392B]/30 bg-[#C0392B]/10 px-3.5 py-2.5 text-[13px] leading-5 text-[#C0392B]"
+                <h2 className="mb-1.5 font-display text-[28px] font-bold text-brand-900">
+                  Forgot your password?
+                </h2>
+                <p className="mb-7 text-sm text-muted">
+                  Enter your email and we'll send you a link to set a new one.
+                </p>
+
+                <form onSubmit={sendReset} className="flex flex-col gap-4" noValidate>
+                  <div>
+                    <label htmlFor={emailId} className={labelClass}>
+                      Email
+                    </label>
+                    <div className={inputWrap}>
+                      <Mail size={16} color="#5B6B7F" />
+                      <input
+                        id={emailId}
+                        type="email"
+                        name="email"
+                        autoComplete="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="you@example.com"
+                        className="w-full border-0 bg-transparent text-sm text-brand-900 outline-none placeholder:text-[#8A99AB]"
+                      />
+                    </div>
+                  </div>
+
+                  {error && (
+                    <p
+                      role="alert"
+                      className="rounded-xl border border-[#C0392B]/30 bg-[#C0392B]/10 px-3.5 py-2.5 text-[13px] leading-5 text-[#C0392B]"
+                    >
+                      {error}
+                    </p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-3.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(28,90,167,0.25)] hover:bg-brand-800 disabled:opacity-60"
+                  >
+                    {loading ? (
+                      <>
+                        <Spinner size={15} />
+                        Sending...
+                      </>
+                    ) : (
+                      "Send reset link"
+                    )}
+                  </button>
+                </form>
+              </>
+            )
+          ) : (
+            <>
+              <div
+                role="tablist"
+                aria-label="Log in or sign up"
+                className="mb-7 grid grid-cols-2 rounded-xl bg-brand-100 p-1"
               >
-                {error}
-              </p>
-            )}
+                {[
+                  { id: "login", label: "Log in" },
+                  { id: "signup", label: "Sign up" },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={mode === tab.id}
+                    onClick={() => switchMode(tab.id)}
+                    className={`rounded-lg px-4 py-2.5 text-sm font-semibold ${
+                      mode === tab.id
+                        ? "bg-white text-brand-900 shadow-[0_1px_4px_rgba(11,37,69,0.12)]"
+                        : "text-muted hover:text-brand-900"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-3.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(28,90,167,0.25)] hover:bg-brand-800 disabled:opacity-60"
-            >
-              {loading ? (
-                <>
-                  <Spinner size={15} />
-                  Please wait...
-                </>
-              ) : isLogin ? (
-                "Log in"
-              ) : (
-                "Create account"
-              )}
-            </button>
-          </form>
+              <h2 className="mb-1.5 font-display text-[28px] font-bold text-brand-900">
+                {isLogin ? "Welcome back" : "Create your account"}
+              </h2>
+              <p className="mb-7 text-sm text-muted">
+                {isLogin
+                  ? "Log in to browse the shop and track your orders."
+                  : "It only takes a moment. Then you can order and track everything in one place."}
+              </p>
+
+              <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+                <div>
+                  <label htmlFor={emailId} className={labelClass}>
+                    Email
+                  </label>
+                  <div className={inputWrap}>
+                    <Mail size={16} color="#5B6B7F" />
+                    <input
+                      id={emailId}
+                      type="email"
+                      name="email"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="w-full border-0 bg-transparent text-sm text-brand-900 outline-none placeholder:text-[#8A99AB]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor={passwordId} className={labelClass}>
+                    Password
+                  </label>
+                  <div className={inputWrap}>
+                    <Lock size={16} color="#5B6B7F" />
+                    <input
+                      id={passwordId}
+                      type={showPassword ? "text" : "password"}
+                      name="password"
+                      autoComplete={isLogin ? "current-password" : "new-password"}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder={isLogin ? "Your password" : "At least 6 characters"}
+                      className="w-full border-0 bg-transparent text-sm text-brand-900 outline-none placeholder:text-[#8A99AB]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((s) => !s)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="shrink-0 rounded-md p-1 text-muted hover:text-brand-900"
+                    >
+                      {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                    </button>
+                  </div>
+                </div>
+
+                {isLogin && (
+                  <div className="-mt-2 text-right">
+                    <button
+                      type="button"
+                      onClick={() => switchMode("forgot")}
+                      className="border-0 bg-transparent p-0 text-[13px] font-medium text-brand-700 hover:text-brand-800 hover:underline"
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
+                )}
+
+                {error && (
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-[#C0392B]/30 bg-[#C0392B]/10 px-3.5 py-2.5 text-[13px] leading-5 text-[#C0392B]"
+                  >
+                    {error}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-3.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(28,90,167,0.25)] hover:bg-brand-800 disabled:opacity-60"
+                >
+                  {loading ? (
+                    <>
+                      <Spinner size={15} />
+                      Please wait...
+                    </>
+                  ) : isLogin ? (
+                    "Log in"
+                  ) : (
+                    "Create account"
+                  )}
+                </button>
+              </form>
+            </>
+          )}
         </div>
       </main>
     </div>

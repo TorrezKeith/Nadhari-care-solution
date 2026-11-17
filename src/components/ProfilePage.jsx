@@ -107,8 +107,15 @@ export default function ProfilePage({ session, onBack, onLogout }) {
                     key={item.cartId || i}
                     className="flex items-center justify-between text-sm text-[#33465C]"
                   >
-                    <span>{item.title}</span>
-                    <span className="text-[#8A99AB]">{formatPrice(item.price)}</span>
+                    <span>
+                      {item.title}
+                      {(item.quantity || 1) > 1 && (
+                        <span className="text-[#8A99AB]"> × {item.quantity}</span>
+                      )}
+                    </span>
+                    <span className="text-[#8A99AB]">
+                      {formatPrice(item.price * (item.quantity || 1))}
+                    </span>
                   </div>
                 ))}
               </div>

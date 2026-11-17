@@ -4,6 +4,7 @@ import Header from "./components/Header.jsx";
 import HomePage from "./components/HomePage.jsx";
 import WelcomePage from "./components/WelcomePage.jsx";
 import AuthGate from "./components/AuthGate.jsx";
+import ResetPassword from "./components/ResetPassword.jsx";
 import ProfilePage from "./components/ProfilePage.jsx";
 import ListingDetail from "./components/ListingDetail.jsx";
 import CartView from "./components/CartView.jsx";
@@ -16,6 +17,7 @@ import { uploadListingImage, removeListingImage } from "./lib/imageUpload.js";
 
 const ADMIN_EMAIL = "nadharicare@gmail.com";
 const WHATSAPP_NUMBER = "254703404549"; // digits only: country code + number, no + or leading 0
+const MAX_QTY = 99;
 
 export default function App() {
   const [listings, setListings] = useState([]);
@@ -30,15 +32,26 @@ export default function App() {
 
   const isAdmin = session?.user?.email === ADMIN_EMAIL;
 
+  // Total number of units in the cart (shown on the cart badge)
+  const cartCount = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+
   // Track the logged-in user/session
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
     });
 
+    // If the user arrived from a password-reset email link, show the reset form
+    if (window.location.hash.includes("type=recovery")) {
+      setView({ name: "resetPassword" });
+    }
+
     const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, newSession) => {
+      (event, newSession) => {
         setSession(newSession);
+        if (event === "PASSWORD_RECOVERY") {
+          setView({ name: "resetPassword" });
+        }
       }
     );
 
@@ -121,14 +134,33 @@ export default function App() {
     await loadListings();
   };
 
-  const handleAddToCart = (item) => {
-    setCart([
-      ...cart,
-      {
-        ...item,
-        cartId: item.id + "-" + Date.now(),
-      },
-    ]);
+  // Adds `quantity` units; if the item is already in the cart, increases its quantity
+  const handleAddToCart = (item, quantity = 1) => {
+    setCart((prev) => {
+      const existing = prev.find((c) => c.id === item.id);
+      if (existing) {
+        return prev.map((c) =>
+          c.id === item.id
+            ? { ...c, quantity: Math.min(MAX_QTY, (c.quantity || 1) + quantity) }
+            : c
+        );
+      }
+      return [
+        ...prev,
+        {
+          ...item,
+          quantity: Math.min(MAX_QTY, quantity),
+          cartId: item.id + "-" + Date.now(),
+        },
+      ];
+    });
+  };
+
+  const handleUpdateQuantity = (cartId, quantity) => {
+    const next = Math.max(1, Math.min(MAX_QTY, Number(quantity) || 1));
+    setCart((prev) =>
+      prev.map((c) => (c.cartId === cartId ? { ...c, quantity: next } : c))
+    );
   };
 
   const handleRemoveFromCart = (cartId) => {
@@ -136,7 +168,10 @@ export default function App() {
   };
 
   const handleCheckout = async () => {
-    const total = cart.reduce((sum, item) => sum + item.price, 0);
+    const total = cart.reduce(
+      (sum, item) => sum + item.price * (item.quantity || 1),
+      0
+    );
 
     if (session?.user) {
       await supabase.from("orders").insert({
@@ -194,14 +229,25 @@ export default function App() {
         </div>
       )}
 
-      {view.name !== "welcome" && view.name !== "auth" && (
+      {view.name === "resetPassword" && (
+        <ResetPassword
+          onDone={() => {
+            window.history.replaceState(null, "", window.location.pathname);
+            setView({ name: "home" });
+          }}
+        />
+      )}
+
+      {view.name !== "welcome" &&
+        view.name !== "auth" &&
+        view.name !== "resetPassword" && (
         <div className="animate-slide-in-right">
           <Header
             onHome={goWelcome}
             onCart={() => setView({ name: "cart" })}
             onAdmin={goAdmin}
             onProfile={() => setView({ name: "profile" })}
-            cartCount={cart.length}
+            cartCount={cartCount}
             search={search}
             setSearch={setSearch}
             isLoggedIn={!!session}
@@ -245,6 +291,7 @@ export default function App() {
                 cart={cart}
                 onBack={goHome}
                 onRemove={handleRemoveFromCart}
+                onUpdateQuantity={handleUpdateQuantity}
                 onCheckout={handleCheckout}
               />
             )}

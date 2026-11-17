@@ -1,14 +1,22 @@
 import { useState } from "react";
-import { ArrowLeft, MapPin, ShoppingCart, Check } from "lucide-react";
+import { ArrowLeft, MapPin, ShoppingCart, Check, Minus, Plus } from "lucide-react";
 import ListingImage from "./ListingImage.jsx";
 import { formatPrice } from "../lib/formatPrice.js";
 
+const MAX_QTY = 99;
+
 export default function ListingDetail({ item, onBack, onAddToCart, onGoToCart }) {
   const [added, setAdded] = useState(false);
+  const [quantity, setQuantity] = useState(1);
   const isNew = item.condition?.startsWith("New");
 
+  const changeQuantity = (next) => {
+    setQuantity(Math.max(1, Math.min(MAX_QTY, next)));
+    setAdded(false);
+  };
+
   const handleAdd = () => {
-    onAddToCart(item);
+    onAddToCart(item, quantity);
     setAdded(true);
   };
 
@@ -62,7 +70,47 @@ export default function ListingDetail({ item, onBack, onAddToCart, onGoToCart })
             {item.description}
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-8">
+            <span className="mb-2 block text-[13px] font-medium text-brand-900">
+              Quantity
+            </span>
+            <div className="inline-flex items-center rounded-xl border border-line bg-white">
+              <button
+                type="button"
+                onClick={() => changeQuantity(quantity - 1)}
+                disabled={quantity <= 1}
+                aria-label="Decrease quantity"
+                className="flex h-11 w-11 items-center justify-center rounded-l-xl border-0 bg-transparent text-brand-800 hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Minus size={16} />
+              </button>
+              <span
+                aria-live="polite"
+                className="w-12 text-center text-sm font-bold text-brand-900"
+              >
+                {quantity}
+              </span>
+              <button
+                type="button"
+                onClick={() => changeQuantity(quantity + 1)}
+                disabled={quantity >= MAX_QTY}
+                aria-label="Increase quantity"
+                className="flex h-11 w-11 items-center justify-center rounded-r-xl border-0 bg-transparent text-brand-800 hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Plus size={16} />
+              </button>
+            </div>
+            {quantity > 1 && (
+              <p className="mt-2 text-[13px] text-muted">
+                Subtotal:{" "}
+                <strong className="text-brand-900">
+                  {formatPrice(item.price * quantity)}
+                </strong>
+              </p>
+            )}
+          </div>
+
+          <div className="mt-6 flex flex-wrap gap-3">
             <button
               onClick={handleAdd}
               className="flex items-center gap-2 rounded-xl bg-brand-700 px-6 py-3 text-sm font-bold text-white hover:bg-brand-800"

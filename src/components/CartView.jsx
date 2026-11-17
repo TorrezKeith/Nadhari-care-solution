@@ -1,12 +1,23 @@
 import { useState } from "react";
-import { ArrowLeft, ShoppingCart, Trash2 } from "lucide-react";
+import { ArrowLeft, ShoppingCart, Trash2, Minus, Plus } from "lucide-react";
 import Spinner from "./Spinner.jsx";
 import ListingImage from "./ListingImage.jsx";
 import { formatPrice } from "../lib/formatPrice.js";
 
-export default function CartView({ cart, onBack, onRemove, onCheckout }) {
+const MAX_QTY = 99;
+
+export default function CartView({
+  cart,
+  onBack,
+  onRemove,
+  onUpdateQuantity,
+  onCheckout,
+}) {
   const [placing, setPlacing] = useState(false);
-  const total = cart.reduce((sum, item) => sum + item.price, 0);
+  const total = cart.reduce(
+    (sum, item) => sum + item.price * (item.quantity || 1),
+    0
+  );
 
   const handleCheckout = async () => {
     if (placing) return;
@@ -57,15 +68,47 @@ export default function CartView({ cart, onBack, onRemove, onCheckout }) {
 
       <div className="mb-5 overflow-hidden rounded-2xl border border-line bg-white">
         {cart.map((item) => {
+          const qty = item.quantity || 1;
           return (
-            <div key={item.cartId} className="flex items-center gap-4 border-b border-line px-4 py-4 last:border-b-0">
+            <div
+              key={item.cartId}
+              className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line px-4 py-4 last:border-b-0"
+            >
               <ListingImage item={item} iconSize={20} className="h-11 w-11 shrink-0 rounded-xl" />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-40">
                 <div className="truncate text-sm font-semibold text-brand-900">{item.title}</div>
-                <div className="mt-0.5 text-xs text-[#8A99AB]">{item.id}</div>
+                <div className="mt-0.5 text-xs text-[#8A99AB]">
+                  {item.id}
+                  {qty > 1 && <> · {formatPrice(item.price)} each</>}
+                </div>
               </div>
-              <div className="shrink-0 font-display text-base font-bold text-brand-900">
-                {formatPrice(item.price)}
+
+              <div className="inline-flex shrink-0 items-center rounded-lg border border-line bg-white">
+                <button
+                  type="button"
+                  onClick={() => onUpdateQuantity(item.cartId, qty - 1)}
+                  disabled={qty <= 1}
+                  aria-label={`Decrease quantity of ${item.title}`}
+                  className="flex h-8 w-8 items-center justify-center rounded-l-lg border-0 bg-transparent text-brand-800 hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <Minus size={14} />
+                </button>
+                <span className="w-8 text-center text-sm font-bold text-brand-900">
+                  {qty}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onUpdateQuantity(item.cartId, qty + 1)}
+                  disabled={qty >= MAX_QTY}
+                  aria-label={`Increase quantity of ${item.title}`}
+                  className="flex h-8 w-8 items-center justify-center rounded-r-lg border-0 bg-transparent text-brand-800 hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <Plus size={14} />
+                </button>
+              </div>
+
+              <div className="w-24 shrink-0 text-right font-display text-base font-bold text-brand-900">
+                {formatPrice(item.price * qty)}
               </div>
               <button
                 onClick={() => onRemove(item.cartId)}
