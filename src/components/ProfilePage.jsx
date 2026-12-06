@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { ArrowLeft, Package, LogOut, Mail } from "lucide-react";
-import { supabase } from "../lib/supabaseClient.js";
+import { fetchOrders } from "../lib/api.js";
 import { formatPrice } from "../lib/formatPrice.js";
 
 export default function ProfilePage({ session, onBack, onLogout }) {
@@ -10,14 +10,10 @@ export default function ProfilePage({ session, onBack, onLogout }) {
   useEffect(() => {
     const loadOrders = async () => {
       setLoading(true);
-      const { data, error } = await supabase
-        .from("orders")
-        .select("*")
-        .eq("user_id", session.user.id)
-        .order("created_at", { ascending: false });
-
-      if (!error && data) {
-        setOrders(data);
+      try {
+        setOrders(await fetchOrders());
+      } catch {
+        // Show the empty state if orders can't be loaded
       }
       setLoading(false);
     };

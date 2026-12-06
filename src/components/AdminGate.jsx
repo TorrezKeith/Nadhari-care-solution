@@ -1,10 +1,9 @@
 import React, { useState } from "react";
 import { Lock, Mail, KeyRound } from "lucide-react";
-import { supabase } from "../lib/supabaseClient.js";
+import * as api from "../lib/api.js";
 import Spinner from "./Spinner.jsx";
 
 export default function AdminGate({
-  adminEmail,
   onUnlock,
   onBack,
 }) {
@@ -25,24 +24,23 @@ export default function AdminGate({
     }
 
     setLoading(true);
-    const { data, error: signInError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
-    setLoading(false);
-
-    if (signInError) {
-      setError("Incorrect email or password.");
+    let user;
+    try {
+      user = await api.logIn(email.trim(), password);
+    } catch (err) {
+      setLoading(false);
+      setError(err.status === 401 ? "Incorrect email or password." : err.message);
       return;
     }
+    setLoading(false);
 
-    if (data.user?.email !== adminEmail) {
-      await supabase.auth.signOut();
+    if (user.role !== "admin") {
+      api.logOut();
       setError("This account doesn't have admin access.");
       return;
     }
 
-    onUnlock(data.user);
+    onUnlock(user);
   };
 
   return (

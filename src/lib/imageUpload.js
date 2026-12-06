@@ -1,6 +1,5 @@
-import { supabase } from "./supabaseClient.js";
+import { uploadImageBlob, deleteUploadedImage } from "./api.js";
 
-const BUCKET = "listing-images";
 const MAX_INPUT_BYTES = 15 * 1024 * 1024; // reject huge originals before we even try
 const MAX_DIMENSION = 1200; // longest side after resizing
 const JPEG_QUALITY = 0.82;
@@ -45,23 +44,14 @@ export async function compressImage(file) {
 // Compresses and uploads, returning the public URL to store on the listing.
 export async function uploadListingImage(file) {
   const blob = await compressImage(file);
-  const path = `${crypto.randomUUID()}.jpg`;
-
-  const { error } = await supabase.storage.from(BUCKET).upload(path, blob, {
-    contentType: "image/jpeg",
-    cacheControl: "31536000",
-  });
-  if (error) throw new Error("Image upload failed: " + error.message);
-
-  return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  try {
+    return await uploadImageBlob(blob);
+  } catch (err) {
+    throw new Error("Image upload failed: " + err.message);
+  }
 }
 
 // Best-effort cleanup; never throws (a leftover file is harmless).
 export async function removeListingImage(url) {
-  if (!url) return;
-  const marker = `/${BUCKET}/`;
-  const idx = url.indexOf(marker);
-  if (idx === -1) return;
-  const path = decodeURIComponent(url.slice(idx + marker.length).split("?")[0]);
-  await supabase.storage.from(BUCKET).remove([path]);
+  await deleteUploadedImage(url);
 }

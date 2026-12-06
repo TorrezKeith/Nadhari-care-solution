@@ -1,6 +1,6 @@
 import React, { useState, useId } from "react";
 import { Lock, Eye, EyeOff, CheckCircle2 } from "lucide-react";
-import { supabase } from "../lib/supabaseClient.js";
+import * as api from "../lib/api.js";
 import Spinner from "./Spinner.jsx";
 
 export default function ResetPassword({ onDone }) {
@@ -10,6 +10,7 @@ export default function ResetPassword({ onDone }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+  const [resetUser, setResetUser] = useState(null);
 
   const passwordId = useId();
   const confirmId = useId();
@@ -33,19 +34,16 @@ export default function ResetPassword({ onDone }) {
       return;
     }
 
+    const token = new URLSearchParams(window.location.search).get("reset") || "";
     setLoading(true);
-    const { error: updateError } = await supabase.auth.updateUser({ password });
-    setLoading(false);
-
-    if (updateError) {
-      setError(
-        /session/i.test(updateError.message)
-          ? "This reset link has expired. Please request a new one."
-          : updateError.message
-      );
-      return;
+    try {
+      const user = await api.resetPassword(token, password);
+      setResetUser(user);
+      setDone(true);
+    } catch (err) {
+      setError(err.message);
     }
-    setDone(true);
+    setLoading(false);
   };
 
   return (
@@ -63,7 +61,7 @@ export default function ResetPassword({ onDone }) {
               Your password has been changed. You're now logged in.
             </p>
             <button
-              onClick={onDone}
+              onClick={() => onDone(resetUser)}
               className="rounded-xl bg-brand-700 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-800"
             >
               Continue to shop

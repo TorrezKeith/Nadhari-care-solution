@@ -10,7 +10,7 @@ import {
   Receipt,
   MessageCircle,
 } from "lucide-react";
-import { supabase } from "../lib/supabaseClient.js";
+import * as api from "../lib/api.js";
 import Spinner from "./Spinner.jsx";
 import Arcs from "./Arcs.jsx";
 
@@ -33,14 +33,11 @@ const BENEFITS = [
 ];
 
 function friendlyError(message) {
-  if (/invalid login credentials/i.test(message)) {
+  if (/incorrect email or password/i.test(message)) {
     return "That email or password isn't right. Please try again.";
   }
-  if (/already (been )?registered/i.test(message)) {
+  if (/already exists/i.test(message)) {
     return "An account with this email already exists. Try logging in instead.";
-  }
-  if (/email not confirmed/i.test(message)) {
-    return "Please confirm your email first. Check your inbox for the link.";
   }
   return message;
 }
@@ -52,7 +49,6 @@ export default function AuthGate({ onAuthenticated, onBack }) {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [signupDone, setSignupDone] = useState(false);
   const [resetSent, setResetSent] = useState(false);
 
   const emailId = useId();
@@ -85,28 +81,15 @@ export default function AuthGate({ onAuthenticated, onBack }) {
 
     setLoading(true);
 
-    if (isLogin) {
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
+    try {
+      const user = isLogin
+        ? await api.logIn(email.trim(), password)
+        : await api.signUp(email.trim(), password);
       setLoading(false);
-      if (signInError) {
-        setError(friendlyError(signInError.message));
-        return;
-      }
-      onAuthenticated();
-    } else {
-      const { error: signUpError } = await supabase.auth.signUp({
-        email: email.trim(),
-        password,
-      });
+      onAuthenticated(user);
+    } catch (err) {
       setLoading(false);
-      if (signUpError) {
-        setError(friendlyError(signUpError.message));
-        return;
-      }
-      setSignupDone(true);
+      setError(friendlyError(err.message));
     }
   };
 
@@ -120,48 +103,14 @@ export default function AuthGate({ onAuthenticated, onBack }) {
     }
 
     setLoading(true);
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(
-      email.trim(),
-      { redirectTo: window.location.origin }
-    );
-    setLoading(false);
-
-    if (resetError) {
-      setError(friendlyError(resetError.message));
-      return;
+    try {
+      await api.requestPasswordReset(email.trim());
+      setResetSent(true);
+    } catch (err) {
+      setError(friendlyError(err.message));
     }
-    setResetSent(true);
+    setLoading(false);
   };
-
-  if (signupDone) {
-    return (
-      <div className="flex min-h-screen items-center justify-center px-6 py-16">
-        <div className="w-full max-w-[420px] rounded-3xl border border-line bg-white p-9 text-center shadow-[0_2px_12px_rgba(11,37,69,0.04)]">
-          <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-leaf-100 text-leaf-600">
-            <MailCheck size={30} />
-          </span>
-          <h2 className="mb-3 font-display text-2xl font-bold text-brand-900">
-            Check your email
-          </h2>
-          <p className="mb-7 text-sm leading-relaxed text-muted">
-            We sent a confirmation link to{" "}
-            <strong className="text-brand-900">{email}</strong>. Confirm it, then
-            come back here to log in.
-          </p>
-          <button
-            onClick={() => {
-              setSignupDone(false);
-              setMode("login");
-              setPassword("");
-            }}
-            className="rounded-xl bg-brand-700 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-800"
-          >
-            Go to login
-          </button>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[1fr_1.1fr]">

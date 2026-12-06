@@ -13,10 +13,9 @@ import AdminGate from "./components/AdminGate.jsx";
 import AdminDashboard from "./components/AdminDashboard.jsx";
 import PostForm from "./components/PostForm.jsx";
 import Spinner from "./components/Spinner.jsx";
-import { supabase } from "./lib/supabaseClient.js";
+import * as api from "./lib/api.js";
 import { uploadListingImage, removeListingImage } from "./lib/imageUpload.js";
 
-const ADMIN_EMAIL = "nadharicare@gmail.com";
 const WHATSAPP_NUMBER = "254703404549"; // digits only: country code + number, no + or leading 0
 const MAX_QTY = 99;
 
@@ -32,7 +31,7 @@ export default function App() {
   const [entering, setEntering] = useState(false);
   const [lastOrder, setLastOrder] = useState(null);
 
-  const isAdmin = session?.user?.email === ADMIN_EMAIL;
+  const isAdmin = session?.user?.role === "admin";
 
   // Total number of units in the cart (shown on the cart badge)
   const cartCount = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
@@ -40,15 +39,17 @@ export default function App() {
   // Track the logged-in user/session
   useEffect(() => {
     // If the user arrived from a password-reset email link, show the reset form
-    if (window.location.hash.includes("type=recovery")) {
+    if (new URLSearchParams(window.location.search).has("reset")) {
       setView({ name: "resetPassword" });
     }
 
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
+    let cancelled = false;
+    api.getCurrentUser().then((user) => {
+      if (cancelled) return;
+      setSession(user ? { user } : null);
 
       // Already logged in? Skip the welcome page so a reload stays in the shop
-      if (data.session) {
+      if (user) {
         setView((current) =>
           current.name === "welcome" ? { name: "home" } : current
         );
@@ -57,33 +58,29 @@ export default function App() {
       setAuthReady(true);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      (event, newSession) => {
-        setSession(newSession);
-        if (event === "PASSWORD_RECOVERY") {
-          setView({ name: "resetPassword" });
-        }
-      }
-    );
-
-    return () => listener.subscription.unsubscribe();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  // Load listings from Supabase
+  // Called by the login / signup / reset forms once the backend accepts them
+  const handleAuthenticated = (user) => {
+    setSession({ user });
+  };
+
+  // Load listings from the backend
   const loadListings = async () => {
     setListingsLoading(true);
-    const { data, error } = await supabase
-      .from("listings")
-      .select("*")
-      .order("posted_at", { ascending: false });
-
-    if (!error && data) {
+    try {
+      const data = await api.fetchListings();
       setListings(
         data.map((row) => ({
           ...row,
           posted: timeAgo(row.posted_at),
         }))
       );
+    } catch {
+      // Keep whatever we already had on screen if the request fails
     }
     setListingsLoading(false);
   };
@@ -111,7 +108,6 @@ export default function App() {
       : null;
 
     const newItem = {
-      id: "NC-" + Date.now(),
       title: form.title,
       category: form.category,
       condition: form.condition,
@@ -122,8 +118,9 @@ export default function App() {
       image_url: imageUrl,
     };
 
-    const { error } = await supabase.from("listings").insert(newItem);
-    if (error) {
+    try {
+      await api.createListing(newItem);
+    } catch (error) {
       await removeListingImage(imageUrl); // don't leave an orphaned photo
       throw new Error("Couldn't publish: " + error.message);
     }
@@ -136,12 +133,12 @@ export default function App() {
     const item = listings.find((l) => l.id === id);
     if (!window.confirm(`Delete "${item?.title || id}"? This can't be undone.`)) return;
 
-    const { error } = await supabase.from("listings").delete().eq("id", id);
-    if (error) {
+    try {
+      await api.deleteListing(id); // the server also removes the photo file
+    } catch (error) {
       window.alert("Couldn't delete this item: " + error.message);
       return;
     }
-    await removeListingImage(item?.image_url);
     await loadListings();
   };
 
@@ -179,20 +176,24 @@ export default function App() {
   };
 
   const handleCheckout = async () => {
-    const total = cart.reduce(
+    let total = cart.reduce(
       (sum, item) => sum + item.price * (item.quantity || 1),
       0
     );
+    let items = cart;
 
     if (session?.user) {
-      await supabase.from("orders").insert({
-        user_id: session.user.id,
-        items: cart,
-        total,
-      });
+      try {
+        // The server re-prices the order from its own database
+        const order = await api.createOrder(cart);
+        total = order.total;
+        items = order.items;
+      } catch {
+        // Still let the customer confirm on WhatsApp if saving the order failed
+      }
     }
 
-    setLastOrder({ items: cart, total });
+    setLastOrder({ items, total });
     setCart([]);
     setView({ name: "checkoutDone" });
   };
@@ -206,7 +207,8 @@ export default function App() {
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    api.logOut();
+    setSession(null);
     setCart([]);
     setView({ name: "welcome" });
   };
@@ -244,14 +246,18 @@ export default function App() {
         <div className="animate-slide-in-right">
           <AuthGate
             onBack={goWelcome}
-            onAuthenticated={() => setView({ name: "home" })}
+            onAuthenticated={(user) => {
+              handleAuthenticated(user);
+              setView({ name: "home" });
+            }}
           />
         </div>
       )}
 
       {view.name === "resetPassword" && (
         <ResetPassword
-          onDone={() => {
+          onDone={(user) => {
+            if (user) handleAuthenticated(user);
             window.history.replaceState(null, "", window.location.pathname);
             setView({ name: "home" });
           }}
@@ -326,9 +332,11 @@ export default function App() {
 
             {view.name === "adminGate" && (
               <AdminGate
-                adminEmail={ADMIN_EMAIL}
                 onBack={goHome}
-                onUnlock={() => setView({ name: "admin" })}
+                onUnlock={(user) => {
+                  handleAuthenticated(user);
+                  setView({ name: "admin" });
+                }}
               />
             )}
 
